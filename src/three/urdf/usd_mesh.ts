@@ -32,6 +32,8 @@ export type MeshLook =
     & {
         /** whether its corners' colours differ (a primvar per vertex, face or corner): the colour attribute says them */
         vertexColors?: boolean
+        /** the layer gives it neither material nor displayColor (Hydra's grey stands in): a prim referencing the layer draws it in its own look */
+        unauthored?: boolean
     }
 
 type Numbers = ArrayLike<number>
@@ -125,6 +127,7 @@ function lookOf(prim: Prim, layer: string, vertexColors: boolean): MeshLook {
         ...(surface.clearcoat ? { clearcoat: surface.clearcoat, clearcoatRoughness: surface.clearcoatRoughness } : {}),
         ...(doubleSided ? { doubleSided } : {}),
         ...(vertexColors ? { vertexColors } : {}),
+        ...(surface.color ? {} : { unauthored: true }),
     }
 }
 

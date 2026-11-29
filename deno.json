@@ -49,7 +49,14 @@
         "indentWidth": 4,
         "lineWidth": 120,
         "semiColons": false,
-        "exclude": ["dist-demo/", "src/vendor/", "src/theme/tokens.ts", "src/icons_data.ts", "**/*.md"]
+        "exclude": [
+            "dist-demo/",
+            "src/vendor/",
+            "src/theme/tokens.ts",
+            "src/icons_data.ts",
+            "**/*.md",
+            "test/fixtures/*.json"
+        ]
     },
     "lint": {
         "exclude": ["dist-demo/", "src/vendor/"],

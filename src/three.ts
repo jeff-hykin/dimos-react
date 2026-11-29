@@ -150,7 +150,7 @@ export { decodeMeshFile, meshGeometry, meshUris, parseUrdf } from "./three/urdf/
 export { meshLooks, meshTextures } from "./three/urdf/usd_mesh.ts"
 export type { MeshLook } from "./three/urdf/usd_mesh.ts"
 export { isUsda, parsePrims, parseUsda, usdaAssetHashes, usdaMeshUris, usdaSublayers } from "./three/urdf/usda.ts"
-export type { Prim } from "./three/urdf/usda.ts"
+export type { Prim, UsdaOptions } from "./three/urdf/usda.ts"
 export { solveIk } from "./three/urdf/ik.ts"
 export type { IkResult } from "./three/urdf/ik.ts"
 export {

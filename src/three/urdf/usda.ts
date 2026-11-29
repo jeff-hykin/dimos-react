@@ -75,12 +75,20 @@ export function isUsda(text: string): boolean {
  * Throws when the text is not a USD layer at all. A layer with no links gives a description with none, which the
  * caller can tell apart from a failure.
  */
-export function parseUsda(text: string, options: { layers?: ReadonlyMap<string, string> } = {}): RobotDescription {
+export function parseUsda(text: string, options: UsdaOptions = {}): RobotDescription {
     if (!isUsda(text)) {
         throw new Error("not a USD layer: no #usda header")
     }
     const roots = withSublayers(parsePrims(text), text, options.layers ?? new Map())
-    return describe(roots, defaultPrimName(text), stageMetrics(text))
+    return describe(roots, defaultPrimName(text), stageMetrics(text), options)
+}
+
+/** How parseUsda reads a layer. */
+export interface UsdaOptions {
+    /** the sublayers it names (usdaSublayers), as authored, to the text the caller fetched */
+    layers?: ReadonlyMap<string, string>
+    /** a mesh prim referencing a USD layer draws that layer (text or crate), not its assetInfo copy: for a server that serves layers (a dimos HardwareModule) */
+    meshLayers?: boolean
 }
 
 /** The layers a layer's `subLayers` names, strongest first, as authored: the caller fetches them for parseUsda. */
@@ -116,7 +124,12 @@ function withSublayers(roots: Prim[], text: string, layers: ReadonlyMap<string, 
 }
 
 /** The prims of a layer (text or crate) as a RobotDescription, in metres and Z-up. */
-export function describe(roots: Prim[], defaultPrim: string | null, metrics: StageMetrics = {}): RobotDescription {
+export function describe(
+    roots: Prim[],
+    defaultPrim: string | null,
+    metrics: StageMetrics = {},
+    options: Pick<UsdaOptions, "meshLayers"> = {},
+): RobotDescription {
     composePrims(roots)
     indexMaterials(roots)
     const links: DescriptionLink[] = []
@@ -134,7 +147,7 @@ export function describe(roots: Prim[], defaultPrim: string | null, metrics: Sta
     })
     for (const { prim, owner } of geometryPrims(roots, sceneRoot)) {
         const into = shapes.get(owner)
-        const geometry = into ? geometryOf(prim, owner) : null
+        const geometry = into ? geometryOf(prim, owner, !!options.meshLayers) : null
         if (!into || !geometry) continue
         const hidden = !rendered(prim)
         if ((prim.meta["apiSchemas"] ?? "").includes("PhysicsCollisionAPI")) {
@@ -245,10 +258,10 @@ function inMetresZUp(description: RobotDescription, metrics: StageMetrics): Robo
 }
 
 /** Every mesh path the layer names, for a caller that only wants the files. */
-export function usdaMeshUris(text: string): string[] {
+export function usdaMeshUris(text: string, options: Pick<UsdaOptions, "meshLayers"> = {}): string[] {
     const uris: string[] = []
     walk(parsePrims(text), (prim) => {
-        const mesh = meshPathOf(prim)
+        const mesh = meshPathOf(prim, !!options.meshLayers)
         if (mesh) uris.push(mesh)
     })
     return [...new Set(uris)]
@@ -1283,18 +1296,11 @@ export function surfaceLook(prim: Prim): Partial<DescriptionGeometry> {
     }
 }
 
-/**
- * The mesh file a geometry prim names, as the thing that can actually be fetched and drawn.
- *
- * `assetInfo` first, deliberately. dimos names the servable file there -- an STL or a DAE -- and
- * uses the reference arc, where it has one, for a `.usdc` sidecar carrying the same geometry so
- * the layer is valid USD for usdview, Isaac and MuJoCo. Reading the arc first asks for the
- * sidecar, which the mesh loader refuses ("unsupported mesh format .usdc") and nothing is drawn.
- * A layer with only an arc (a plain USD scene from elsewhere) still works: the arc is the
- * fallback.
- */
-function meshPathOf(prim: Prim): string | null {
-    return assetInfoPath(prim) ?? referenceOf(prim)
+/** The mesh file a geometry prim names: its assetInfo copy (OBJ, STL, DAE) first, unless `meshLayers` and its reference arc names a USD layer. */
+function meshPathOf(prim: Prim, meshLayers = false): string | null {
+    const arc = referenceOf(prim)
+    if (meshLayers && arc && /\.usd[ac]?$/i.test(arc.split("?")[0])) return arc
+    return assetInfoPath(prim) ?? arc
 }
 
 /** The file a prim's reference or payload arc names (an arc within the layer is composed instead). */
@@ -1356,11 +1362,11 @@ function frameMatrix(owner: Prim): THREE.Matrix4 {
     )
 }
 
-function geometryOf(prim: Prim, owner: Prim): DescriptionGeometry | null {
+function geometryOf(prim: Prim, owner: Prim, meshLayers: boolean): DescriptionGeometry | null {
     const { xyz, quat, scale } = placementUnder(prim, owner)
     const origin: Origin = { xyz, quat }
     const tint = surfaceLook(prim)
-    const mesh = meshPathOf(prim)
+    const mesh = meshPathOf(prim, meshLayers)
     const uneven = scale.some((value) => Math.abs(value - 1) > 1e-9)
     const doubleSided = unquote(prim.attrs["doubleSided"] ?? "") === "1" ||
         unquote(prim.attrs["doubleSided"] ?? "") === "true"

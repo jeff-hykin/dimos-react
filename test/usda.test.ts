@@ -191,6 +191,16 @@ test("a layer with only a reference arc still resolves it", () => {
     assertEquals(usdaMeshUris(arcOnly), ["meshes/arm.usdc"])
 })
 
+test("with meshLayers a mesh is the USD layer its reference arc names, hashed by nothing (assetInfo's hash is the copy's)", () => {
+    assertEquals(usdaMeshUris(_SIDECAR, { meshLayers: true }), ["meshes/arm.usdc"])
+    const visual = parseUsda(_SIDECAR, { meshLayers: true }).links.flatMap((link) => link.visuals)[0]
+    assertEquals(visual.mesh, "meshes/arm.usdc")
+    assertEquals(parseUsda(_SIDECAR).links.flatMap((link) => link.visuals)[0].mesh, "meshes/arm.STL")
+    assertEquals(usdaAssetHashes(_SIDECAR).has("meshes/arm.usdc"), false)
+    // an arc to something that is not a USD layer leaves assetInfo's file in place
+    assertEquals(usdaMeshUris(_SIDECAR.replace("arm.usdc", "arm.obj"), { meshLayers: true }), ["meshes/arm.STL"])
+})
+
 const _PLACED = `#usda 1.0
 (
     defaultPrim = "stage"
@@ -722,6 +732,44 @@ test("a crate's meshes come back placed, triangulated and in their material's co
     assertAlmostEquals(geometry.attributes.color.getX(0), 0.8, 1e-6)
     assertAlmostEquals(geometry.attributes.color.getY(0), 0.1, 1e-6)
 })
+
+// two of dimos's own mesh crates (go2's base, an office box with st), against pxr's reading of them (crates_pxr.json)
+const pxrCrates = JSON.parse(readFileSync(new URL("./fixtures/crates_pxr.json", import.meta.url), "utf8")) as Record<
+    string,
+    { defaultPrim: string; type: string; attrs: Record<string, number[] | string> }
+>
+for (const [name, expected] of Object.entries(pxrCrates)) {
+    test(`dimos's ${name}.usdc reads value for value as pxr reads it`, async () => {
+        const { parseUsdc } = await import("../src/three/urdf/usdc.ts")
+        const crate = parseUsdc(new Uint8Array(readFileSync(new URL(`./fixtures/${name}.usdc`, import.meta.url))))
+        assertEquals(crate.defaultPrim, expected.defaultPrim)
+        const prim = crate.roots.find((root) => root.name === expected.defaultPrim)!
+        assertEquals(prim.type, expected.type)
+        for (const [attribute, value] of Object.entries(expected.attrs)) {
+            const got = prim.values?.[attribute] ?? prim.attrs[attribute]
+            if (typeof value === "string") {
+                assertEquals(String(got).replace(/"/g, ""), value, attribute)
+            } else {
+                // float32 in the crate, float64 in pxr's JSON: equal once both are float32
+                assertEquals(Array.from(got as ArrayLike<number>, Math.fround), value.map(Math.fround), attribute)
+            }
+        }
+    })
+
+    test(`dimos's ${name}.usdc draws every face pxr has, with no look of its own`, async () => {
+        const { meshGeometry } = await import("../src/three/urdf/parse.ts")
+        const { meshLooks } = await import("../src/three/urdf/usd_mesh.ts")
+        const geometry = meshGeometry(
+            `meshes/${name}.usdc`,
+            new Uint8Array(readFileSync(new URL(`./fixtures/${name}.usdc`, import.meta.url))),
+        )
+        const counts = expected.attrs.faceVertexCounts as number[]
+        assertEquals(geometry.attributes.position.count, counts.reduce((sum, count) => sum + (count - 2) * 3, 0))
+        assertEquals(geometry.attributes.uv !== undefined, "primvars:st" in expected.attrs)
+        // neither material nor displayColor: whatever references the layer draws it in its own look
+        assertEquals(meshLooks(geometry).map((look) => look.unauthored), [true])
+    })
+}
 
 for (const kind of ["usdc", "usda"]) {
     test(`a ${kind} mesh layer's textured material reads its own primvar and names its image beside the layer`, async () => {

@@ -1,11 +1,5 @@
 // resolveBlueprint: a blueprint's choices applied here, mirroring dimos's solidify() and the gateway's /graph (checked by its test_resolve_blueprint)
 
-export interface CompositionStream {
-    name: string
-    type: string
-    direction: string
-}
-
 /** A value JSON can't hold as is, tagged by the gateway: `$class` for a class, `$function` for a function, else `$type`. */
 export type Tagged = { $class: string } | { $function: string } | { $type: string; [key: string]: unknown }
 
@@ -22,91 +16,86 @@ export interface ConfigField {
     json_compatible?: boolean
 }
 
-export interface CompositionModule {
-    /** its name in the blueprint (instance_name, else its class's name) */
+/** What every instance of a module class shares. */
+export interface CompositionClass {
+    /** its name in a blueprint when not given one (instance_name) */
     name: string
-    instance_name: string | null
-    class: string
     /** its name in dimos's module registry */
-    module: string
-    /** as the module declares them, before any remapping */
-    streams: CompositionStream[]
-    /** Spec or module references it's handed */
-    module_refs: { name: string; spec: string; optional: boolean }[]
-    /** what the blueprint passes it, as given (a secret as •••) */
-    kwargs: Record<string, unknown>
+    registry: string
+    /** its streams by their own names, before any remapping */
+    streams: Record<string, { direction: string; type: string }>
+    /** the Spec or module references it's handed */
+    module_refs: Record<string, { spec: string; optional: boolean }>
     /** its config class's fields, or why they couldn't be read */
     config: Record<string, ConfigField> | { error: string }
 }
 
-/** A pinned transport: the topic it shows, the topic string a namespace moves (null: it can't), and the transport. */
+/** One .remappings() entry: its module (by class or instance), the stream, and its new name or the class it's handed. */
+export type CompositionRemapping = ({ class: string } | { instance: string }) & { stream: string; to: string | Tagged }
+
+/** A .transports() entry: the topic it shows, the topic string a namespace moves (null: it can't), and the transport. */
 export interface CompositionTransport {
-    name: string
+    stream: string
     type: string
     topic: string | null
     raw: string | null
     transport: unknown
 }
 
-/** A stream remapping; `to` is a stream name, or a tagged class or Spec for a module reference (which wires no stream). */
-export interface CompositionRemapping {
-    instance: string
-    stream: string
-    to: string | Tagged
+/** A call made on a node, as written: its method and arguments (ones left at their defaults left out). */
+export type CompositionCall =
+    | { remappings: CompositionRemapping[] }
+    | { namespace: { prefix: string; shared?: string[]; share_tf?: boolean } }
+    | { transports: CompositionTransport[] }
+    | { global_config: Record<string, unknown> }
+    | { disabled_modules: string[] }
+    | {
+        hosted: {
+            host?: string
+            tags?: Record<string, string | boolean>
+            prefer?: string
+            local?: boolean
+            minimum?: Record<string, number>
+            modules?: string[]
+        }
+    }
+    | { requirements: unknown[] }
+    | { configurators: unknown[] }
+
+/** Module.blueprint(**kwargs): its class and the kwargs as given (a secret as •••). */
+export interface CompositionModule {
+    module: string
+    kwargs: Record<string, unknown>
 }
 
-/** A .hosted() placement: the modules scheduled as one unit, and what host it needs. */
-export interface CompositionPlacement {
-    modules: string[]
-    host: string | null
-    tags: Record<string, string | boolean>
-    local: boolean
-    prefer: string | null
-    minimum: Record<string, number>
+/** A node of the blueprint as its code wrote it; `calls` are the calls made on it, in order. */
+export type CompositionNode =
+    | CompositionModule & { calls?: CompositionCall[] }
+    | { blueprint: CompositionModule[]; calls?: CompositionCall[] }
+    | { autoconnect: CompositionNode[]; calls?: CompositionCall[] }
+    | { choice: string; default: string | null; choices: Record<string, CompositionNode> }
+
+/** GET /catalog/blueprints/{name}'s `composition`: the blueprint with nothing applied, and its module classes. */
+export interface Composition {
+    tree: CompositionNode
+    classes: Record<string, CompositionClass>
 }
 
-export type ModuleKey = { instance: string } | { class: string; name: string }
-
-/** A MetaBlueprint call, kept unapplied in the order made; applied after its parts resolve. */
-export type CompositionOperation =
-    | { op: "remappings"; entries: { module: ModuleKey; stream: string; to: string | Tagged }[] }
-    | { op: "transports"; entries: CompositionTransport[] }
-    | { op: "disabled_modules"; classes: string[] }
-    | { op: "global_config"; values: Record<string, unknown> }
-    | { op: "namespace"; prefix: string; shared: string[]; share_tf: boolean }
-    | {
-        op: "hosted"
-        host: string | null
-        tags: Record<string, string | boolean> | null
-        prefer: string | null
-        local: boolean
-        minimum: Record<string, number> | null
-    }
-    | { op: "requirements" | "configurators"; checks: unknown[] }
-
-export type Composition =
-    | {
-        kind: "blueprint"
-        modules: CompositionModule[]
-        disabled_modules: string[]
-        remappings: CompositionRemapping[]
-        transports: CompositionTransport[]
-        global_config: Record<string, unknown>
-        requirements: unknown[]
-        configurators: unknown[]
-        hosted: CompositionPlacement[]
-    }
-    | { kind: "meta"; parts: Composition[]; operations: CompositionOperation[] }
-    | { kind: "choice"; id: string; default: string | null; options: { value: string; fragment: Composition }[] }
-
-export interface ResolvedStream extends CompositionStream {
+export interface ResolvedStream {
+    name: string
+    type: string
+    direction: string
     /** the name it's wired under after remappings: streams sharing it are one topic */
     wire: string | null
     topic: string | null
 }
 
-export interface ResolvedModule extends Omit<CompositionModule, "streams"> {
+export interface ResolvedModule {
+    name: string
+    class: string
+    module: string
     streams: ResolvedStream[]
+    kwargs: Record<string, unknown>
 }
 
 export interface ResolvedBlueprint {
@@ -119,8 +108,16 @@ export interface ResolvedBlueprint {
 /** A pick names no active choice or no option of it, or a choice without a default isn't picked. */
 export class ChoiceResolutionError extends Error {}
 
+interface SolidModule {
+    name: string
+    class: string
+    module: string
+    streams: { name: string; type: string; direction: string }[]
+    kwargs: Record<string, unknown>
+}
+
 interface Solid {
-    modules: CompositionModule[]
+    modules: SolidModule[]
     disabled: string[]
     remap: Map<string, string | null>
     transports: Map<string, CompositionTransport>
@@ -131,16 +128,29 @@ interface Solid {
 const streamName = (to: string | Tagged): string | null => typeof to === "string" ? to : null
 const pair = (first: string, second: string) => `${first}\u0000${second}`
 const NAMESPACE_PREFIX = /^[A-Za-z0-9_]+$/
+/** Module.name: the class's own name lowercased, unless the class says otherwise */
+const className = (path: string, classes: Record<string, CompositionClass>) =>
+    classes[path]?.name ?? (path.split(".").pop() ?? path).toLowerCase()
 
-function solidOf(blueprint: Extract<Composition, { kind: "blueprint" }>): Solid {
+function moduleOf(node: CompositionModule, classes: Record<string, CompositionClass>): SolidModule {
+    const known = classes[node.module]
+    const given = node.kwargs.instance_name
     return {
-        modules: blueprint.modules,
-        disabled: blueprint.disabled_modules,
-        remap: new Map(blueprint.remappings.map((entry) => [pair(entry.instance, entry.stream), streamName(entry.to)])),
-        transports: new Map(blueprint.transports.map((entry) => [pair(entry.name, entry.type), entry])),
-        globalConfig: blueprint.global_config,
+        name: typeof given === "string" ? given : className(node.module, classes),
+        class: node.module,
+        module: known?.registry ?? node.module.split(".").pop() ?? node.module,
+        streams: Object.entries(known?.streams ?? {}).map(([name, stream]) => ({ name, ...stream })),
+        kwargs: node.kwargs,
     }
 }
+
+const empty = (modules: SolidModule[]): Solid => ({
+    modules,
+    disabled: [],
+    remap: new Map(),
+    transports: new Map(),
+    globalConfig: {},
+})
 
 /** autoconnect's merge: a module named again replaces the earlier one, keeping the later one's place. */
 function merged(parts: Solid[]): Solid {
@@ -155,18 +165,18 @@ function merged(parts: Solid[]): Solid {
     }
 }
 
-function instanceKey(solid: Solid, module: ModuleKey): string {
-    if ("instance" in module) {
-        return module.instance
+function instanceKey(solid: Solid, entry: CompositionRemapping, classes: Record<string, CompositionClass>): string {
+    if ("instance" in entry) {
+        return entry.instance
     }
-    const names = solid.modules.filter((each) => each.class === module.class).map((each) => each.name)
+    const names = solid.modules.filter((each) => each.class === entry.class).map((each) => each.name)
     if (names.length > 1) {
         throw new Error(
-            `${module.class} has multiple instances in this blueprint (${names.sort().join(", ")}). ` +
+            `${entry.class} has multiple instances in this blueprint (${names.sort().join(", ")}). ` +
                 "Pass the instance name instead of the class.",
         )
     }
-    return names[0] ?? module.name
+    return names[0] ?? className(entry.class, classes)
 }
 
 const effectiveName = (remap: Map<string, string | null>, instance: string, stream: string): string | null =>
@@ -214,7 +224,7 @@ function namespaced(solid: Solid, prefix: string, shared: string[], shareTf: boo
                 remap.set(pair(name, stream.name), `${prefix}/${effective}`)
             }
         }
-        return { ...module, name }
+        return { ...module, name, kwargs: { ...module.kwargs, instance_name: name } }
     })
     for (const [key, value] of solid.remap) {
         if (value === null) {
@@ -224,51 +234,46 @@ function namespaced(solid: Solid, prefix: string, shared: string[], shareTf: boo
     }
     const transports = new Map<string, CompositionTransport>()
     for (const transport of solid.transports.values()) {
-        if (sharedSet.has(transport.name)) {
-            transports.set(pair(transport.name, transport.type), transport)
+        if (sharedSet.has(transport.stream)) {
+            transports.set(pair(transport.stream, transport.type), transport)
             continue
         }
         if (transport.raw === null) {
             throw new Error(
-                `Cannot namespace pinned transport on ${transport.name}; pin it with an explicit topic instead.`,
+                `Cannot namespace pinned transport on ${transport.stream}; pin it with an explicit topic instead.`,
             )
         }
         const raw = prefixedTopic(transport.raw, prefix)
-        const name = `${prefix}/${transport.name}`
-        transports.set(pair(name, transport.type), { ...transport, name, raw, topic: shownTopic(raw) })
+        const stream = `${prefix}/${transport.stream}`
+        transports.set(pair(stream, transport.type), { ...transport, stream, raw, topic: shownTopic(raw) })
     }
     return { ...solid, modules, remap, transports }
 }
 
-function applied(solid: Solid, operation: CompositionOperation): Solid {
-    switch (operation.op) {
-        case "remappings": {
-            const remap = new Map(solid.remap)
-            for (const entry of operation.entries) {
-                remap.set(pair(instanceKey(solid, entry.module), entry.stream), streamName(entry.to))
-            }
-            return { ...solid, remap }
+function applied(solid: Solid, call: CompositionCall, classes: Record<string, CompositionClass>): Solid {
+    if ("remappings" in call) {
+        const remap = new Map(solid.remap)
+        for (const entry of call.remappings) {
+            remap.set(pair(instanceKey(solid, entry, classes), entry.stream), streamName(entry.to))
         }
-        case "transports":
-            return {
-                ...solid,
-                transports: new Map([
-                    ...solid.transports,
-                    ...operation.entries.map((entry) => [pair(entry.name, entry.type), entry] as const),
-                ]),
-            }
-        case "disabled_modules":
-            return { ...solid, disabled: [...solid.disabled, ...operation.classes] }
-        case "global_config":
-            return { ...solid, globalConfig: { ...solid.globalConfig, ...operation.values } }
-        case "namespace":
-            return namespaced(solid, operation.prefix, operation.shared, operation.share_tf)
-        // where modules run and what's checked before they start: no change to the graph
-        case "hosted":
-        case "requirements":
-        case "configurators":
-            return solid
+        return { ...solid, remap }
     }
+    if ("namespace" in call) {
+        const { prefix, shared = [], share_tf = true } = call.namespace
+        return namespaced(solid, prefix, shared, share_tf)
+    }
+    if ("transports" in call) {
+        const added = call.transports.map((entry) => [pair(entry.stream, entry.type), entry] as const)
+        return { ...solid, transports: new Map([...solid.transports, ...added]) }
+    }
+    if ("disabled_modules" in call) {
+        return { ...solid, disabled: [...solid.disabled, ...call.disabled_modules] }
+    }
+    if ("global_config" in call) {
+        return { ...solid, globalConfig: { ...solid.globalConfig, ...call.global_config } }
+    }
+    // hosted, requirements, configurators: where modules run and what's checked before they start, not the graph
+    return solid
 }
 
 /** solidify(): only the picked options are walked; each choice's option is its pick, else its default. */
@@ -276,36 +281,36 @@ function solidified(
     composition: Composition,
     picks: Record<string, string>,
 ): { solid: Solid; picks: Record<string, string> } {
+    const { classes } = composition
     const active = new Map<string, string>()
     const choices = new Map<string, string>()
-    const resolve = (part: Composition): Solid => {
-        if (part.kind === "blueprint") {
-            return solidOf(part)
+    const resolve = (node: CompositionNode): Solid => {
+        if ("choice" in node) {
+            // one ChoiceAtom composed twice is one choice; two different ones may not share a name
+            const shape = JSON.stringify(node)
+            if (choices.has(node.choice) && choices.get(node.choice) !== shape) {
+                throw new ChoiceResolutionError(`Duplicate choice name: ${JSON.stringify(node.choice)}`)
+            }
+            choices.set(node.choice, shape)
+            const value = picks[node.choice] ?? node.default
+            const values = Object.keys(node.choices)
+            if (value === null || value === undefined) {
+                throw new ChoiceResolutionError(`choice '${node.choice}' is required: pick one of ${values.join(", ")}`)
+            }
+            if (!(value in node.choices)) {
+                throw new ChoiceResolutionError(
+                    `choice '${node.choice}' has no option '${value}': pick one of ${values.join(", ")}`,
+                )
+            }
+            active.set(node.choice, value)
+            return resolve(node.choices[value])
         }
-        if (part.kind === "meta") {
-            return part.operations.reduce(applied, merged(part.parts.map(resolve)))
-        }
-        // one ChoiceAtom composed twice is one choice; two different ones may not share a name
-        const shape = JSON.stringify(part)
-        if (choices.has(part.id) && choices.get(part.id) !== shape) {
-            throw new ChoiceResolutionError(`Duplicate choice name: ${JSON.stringify(part.id)}`)
-        }
-        choices.set(part.id, shape)
-        const value = picks[part.id] ?? part.default
-        const values = part.options.map((option) => option.value)
-        if (value === null || value === undefined) {
-            throw new ChoiceResolutionError(`choice '${part.id}' is required: pick one of ${values.join(", ")}`)
-        }
-        const option = part.options.find((each) => each.value === value)
-        if (!option) {
-            throw new ChoiceResolutionError(
-                `choice '${part.id}' has no option '${value}': pick one of ${values.join(", ")}`,
-            )
-        }
-        active.set(part.id, value)
-        return resolve(option.fragment)
+        const content = "autoconnect" in node ? merged(node.autoconnect.map(resolve)) : empty(
+            "blueprint" in node ? node.blueprint.map((each) => moduleOf(each, classes)) : [moduleOf(node, classes)],
+        )
+        return (node.calls ?? []).reduce((solid, call) => applied(solid, call, classes), content)
     }
-    const solid = resolve(composition)
+    const solid = resolve(composition.tree)
     const unused = Object.keys(picks).filter((id) => !active.has(id)).sort()
     if (unused.length) {
         throw new ChoiceResolutionError(`no active choice named ${unused.join(", ")}`)

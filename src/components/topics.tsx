@@ -28,7 +28,7 @@ const PACKAGE_COLORS: Record<string, string> = {
     vision_msgs: "violet",
     std_msgs: "cat-2",
 }
-const PALETTE = ["info", "warn", "cat-1", "violet", "ok", "cat-2", "cat-3", "cat-4"]
+const PALETTE = ["info", "warn", "cat-1", "violet", "ok", "cat-2", "cat-3", "cat-4", "cat-5", "cat-6", "cat-7"]
 // tokens a skin may leave out, and what stands in
 const FALLBACKS: Record<string, string> = {
     violet: "var(--info)",
@@ -36,6 +36,9 @@ const FALLBACKS: Record<string, string> = {
     "cat-2": "var(--ok)",
     "cat-3": "var(--violet, var(--info))",
     "cat-4": "var(--warn)",
+    "cat-5": "#d36ba6",
+    "cat-6": "#a07ad8",
+    "cat-7": "#7a8cf0",
 }
 
 /** A message type's short name: `sensor_msgs.Image` → `Image`. */

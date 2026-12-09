@@ -603,7 +603,8 @@ function GraphViewInner<N extends Box, E extends Link>(
                 className="graph"
                 role="img"
                 aria-label={props["aria-label"] ?? "Graph"}
-                style={{ touchAction: "none" }}
+                // the zoom, for styles kept the same size on screen at any zoom (a flowing edge's dashes)
+                style={{ touchAction: "none", "--dr-graph-k": view.k } as CSSProperties}
                 onPointerOver={(event) => handlers.current.onHover?.(nodeAt(event.target))}
                 onPointerLeave={() => handlers.current.onHover?.(null)}
                 onKeyDown={(event) => {

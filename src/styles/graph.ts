@@ -21,9 +21,15 @@ export const GRAPH_CSS = /* css */ `
     stroke: color-mix(in srgb, var(--dr-graph-edge, var(--muted-fg)) 70%, var(--muted-fg));
 }
 .dr-graph .edge.lit { stroke-width: 2.2; }
-/* an edge with data moving along it */
-.dr-graph .edge.flow { stroke-width: 2.6; stroke-dasharray: 7 5; animation: dr-graph-flow 0.8s linear infinite; }
-@keyframes dr-graph-flow { to { stroke-dashoffset: -12; } }
+/* an edge with data moving along it: its dashes the same size on screen at any zoom (--dr-graph-k, GraphView's), one dash
+   and gap travelled every --dr-graph-flow-s (BlueprintGraph's, from the topic's rate), in CSS, no script */
+.dr-graph .edge.flow {
+    --dr-graph-px: calc(1px / var(--dr-graph-k, 1));
+    stroke-width: max(2.6px, var(--dr-graph-px));
+    stroke-dasharray: calc(7 * var(--dr-graph-px)) calc(5 * var(--dr-graph-px));
+    animation: dr-graph-flow var(--dr-graph-flow-s, 0.8s) linear infinite;
+}
+@keyframes dr-graph-flow { to { stroke-dashoffset: calc(-12 * var(--dr-graph-px)); } }
 .dr-graph .node:focus-visible { outline: none; }
 /* a wide invisible stroke over each edge, so a right click finds it */
 .dr-graph .edge-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; }
@@ -114,6 +120,8 @@ export const GRAPH_CSS = /* css */ `
 .dr-bpgraph .node.topic:is(.loose, .extra):not(:hover) .box { stroke: var(--border-strong); stroke-dasharray: 4 3; }
 .dr-bpgraph .node.topic.live .box { stroke: var(--dr-bpgraph-type, var(--muted-fg)); }
 .dr-bpgraph__view--running .node.topic:not(.live) { opacity: 0.85; }
+/* running, an edge whose topic sends nothing fades, so a dead stream stands out among the flowing ones */
+.dr-bpgraph__view--running .edge:not(.flow, .lit) { opacity: 0.3; }
 .dr-bpgraph .node.topic .name { fill: var(--fg); font: 500 12px var(--mono); }
 .dr-bpgraph .node.topic .rate { fill: var(--dr-bpgraph-type, var(--muted-fg)); font: 10px var(--mono); }
 .dr-bpgraph .node .port { fill: var(--bg); stroke: var(--muted-fg); }

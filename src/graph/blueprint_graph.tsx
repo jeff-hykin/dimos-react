@@ -434,6 +434,10 @@ function Badge_({ id, count, x, y }: { id: string; count: number; x: number; y: 
     )
 }
 
+/** How long a flowing edge's dashes take to move one dash and gap: 1.4 s at 1 Hz, halving every tenfold (0.7 s at 10 Hz, 0.35 s at 100 Hz), so a busier topic flows faster. */
+const flowSeconds = (hz: number): number =>
+    Math.round(Math.min(2.5, Math.max(0.25, 1.4 * Math.max(hz, 0.01) ** -Math.log10(2))) * 100) / 100
+
 /**
  * A blueprint's module graph: modules (a bar, "MOD" and the class name) and the topics between them (tinted by message
  * type), pannable and zoomable (drag, wheel, pinch; two fingers never zoom the page), with a search box and a
@@ -673,7 +677,11 @@ export const BlueprintGraph = forwardRef<BlueprintGraphHandle, BlueprintGraphPro
                                     ? ({ "--dr-bpgraph-type": messageTypeColor(node.type) } as CSSProperties)
                                     : undefined}
                             edgeStyle={(edge) =>
-                                ({ "--dr-graph-edge": messageTypeColor(types.get(edge.topic)) }) as CSSProperties}
+                                ({
+                                    "--dr-graph-edge": messageTypeColor(types.get(edge.topic)),
+                                    ...(hz(edge.topic) > 0 &&
+                                        { "--dr-graph-flow-s": `${flowSeconds(hz(edge.topic))}s` }),
+                                }) as CSSProperties}
                             onNodeClick={(node) => select(node)}
                             onBackgroundClick={() => {
                                 setSelected(null)

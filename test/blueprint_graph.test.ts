@@ -67,6 +67,19 @@ test("BlueprintGraph draws module and topic nodes and a Fullscreen button; no mo
     assert(bare.includes("nothing here") && !bare.includes("dr-bpgraph__fullscreen"), bare)
 })
 
+test("BlueprintGraph running: a live topic's edges flow, faster for a busier topic; a silent one's don't", () => {
+    const html = renderToStaticMarkup(
+        h(BlueprintGraph, { modules: MODULES, rates: new Map([["image", 10], ["detections", 0]]) }),
+    )
+    assert(html.includes("dr-bpgraph__view--running"), html)
+    const flowing = [...html.matchAll(/<path class="edge flow"[^>]*style="([^"]*)"/g)].map((match) => match[1])
+    assertEquals(flowing.length, 2)
+    assert(flowing.every((style) => style.includes("--dr-graph-flow-s:0.7s")), flowing.join("\n"))
+    assertEquals([...html.matchAll(/class="edge"/g)].length, 1)
+    const busier = renderToStaticMarkup(h(BlueprintGraph, { modules: MODULES, rates: new Map([["image", 100]]) }))
+    assert(busier.includes("--dr-graph-flow-s:0.35s"), busier)
+})
+
 test("Fullscreen with no Fullscreen API fills the window, and Esc leaves it", async () => {
     const dom = new Window({ url: "http://localhost/" })
     testGlobals.window = dom

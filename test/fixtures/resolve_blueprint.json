@@ -1,0 +1,726 @@
+{
+    "composition": {
+        "kind": "meta",
+        "parts": [
+            {
+                "kind": "blueprint",
+                "modules": [
+                    {
+                        "name": "viewer",
+                        "class": "wiring.Viewer",
+                        "module": "Viewer",
+                        "streams": [
+                            {
+                                "name": "image",
+                                "type": "int",
+                                "direction": "in"
+                            },
+                            {
+                                "name": "tf",
+                                "type": "str",
+                                "direction": "in"
+                            }
+                        ],
+                        "config": {}
+                    }
+                ],
+                "disabled": [],
+                "remappings": [],
+                "transports": [],
+                "global_config": {}
+            },
+            {
+                "kind": "choice",
+                "id": "cameras",
+                "default": "two",
+                "options": [
+                    {
+                        "value": "one",
+                        "fragment": {
+                            "kind": "blueprint",
+                            "modules": [
+                                {
+                                    "name": "camera",
+                                    "class": "wiring.Camera",
+                                    "module": "Camera",
+                                    "streams": [
+                                        {
+                                            "name": "image",
+                                            "type": "int",
+                                            "direction": "out"
+                                        },
+                                        {
+                                            "name": "tf",
+                                            "type": "str",
+                                            "direction": "out"
+                                        }
+                                    ],
+                                    "config": {}
+                                }
+                            ],
+                            "disabled": [],
+                            "remappings": [],
+                            "transports": [],
+                            "global_config": {}
+                        }
+                    },
+                    {
+                        "value": "two",
+                        "fragment": {
+                            "kind": "meta",
+                            "parts": [
+                                {
+                                    "kind": "blueprint",
+                                    "modules": [
+                                        {
+                                            "name": "front/camera",
+                                            "class": "wiring.Camera",
+                                            "module": "Camera",
+                                            "streams": [
+                                                {
+                                                    "name": "image",
+                                                    "type": "int",
+                                                    "direction": "out"
+                                                },
+                                                {
+                                                    "name": "tf",
+                                                    "type": "str",
+                                                    "direction": "out"
+                                                }
+                                            ],
+                                            "config": {
+                                                "instance_name": "front/camera"
+                                            }
+                                        }
+                                    ],
+                                    "disabled": [],
+                                    "remappings": [],
+                                    "transports": [],
+                                    "global_config": {}
+                                },
+                                {
+                                    "kind": "blueprint",
+                                    "modules": [
+                                        {
+                                            "name": "rear/camera",
+                                            "class": "wiring.Camera",
+                                            "module": "Camera",
+                                            "streams": [
+                                                {
+                                                    "name": "image",
+                                                    "type": "int",
+                                                    "direction": "out"
+                                                },
+                                                {
+                                                    "name": "tf",
+                                                    "type": "str",
+                                                    "direction": "out"
+                                                }
+                                            ],
+                                            "config": {
+                                                "instance_name": "rear/camera"
+                                            }
+                                        }
+                                    ],
+                                    "disabled": [],
+                                    "remappings": [
+                                        {
+                                            "instance": "rear/camera",
+                                            "stream": "image",
+                                            "to": "rear/image"
+                                        }
+                                    ],
+                                    "transports": [],
+                                    "global_config": {}
+                                }
+                            ],
+                            "operations": []
+                        }
+                    }
+                ]
+            },
+            {
+                "kind": "choice",
+                "id": "planning",
+                "default": "on",
+                "options": [
+                    {
+                        "value": "off",
+                        "fragment": {
+                            "kind": "meta",
+                            "parts": [],
+                            "operations": []
+                        }
+                    },
+                    {
+                        "value": "on",
+                        "fragment": {
+                            "kind": "meta",
+                            "parts": [
+                                {
+                                    "kind": "blueprint",
+                                    "modules": [
+                                        {
+                                            "name": "planner",
+                                            "class": "wiring.Planner",
+                                            "module": "Planner",
+                                            "streams": [
+                                                {
+                                                    "name": "goal",
+                                                    "type": "int",
+                                                    "direction": "in"
+                                                },
+                                                {
+                                                    "name": "path",
+                                                    "type": "int",
+                                                    "direction": "out"
+                                                }
+                                            ],
+                                            "config": {}
+                                        }
+                                    ],
+                                    "disabled": [],
+                                    "remappings": [],
+                                    "transports": [],
+                                    "global_config": {}
+                                },
+                                {
+                                    "kind": "choice",
+                                    "id": "recorder",
+                                    "default": "off",
+                                    "options": [
+                                        {
+                                            "value": "off",
+                                            "fragment": {
+                                                "kind": "meta",
+                                                "parts": [],
+                                                "operations": []
+                                            }
+                                        },
+                                        {
+                                            "value": "on",
+                                            "fragment": {
+                                                "kind": "blueprint",
+                                                "modules": [
+                                                    {
+                                                        "name": "recorder",
+                                                        "class": "wiring.Recorder",
+                                                        "module": "Recorder",
+                                                        "streams": [
+                                                            {
+                                                                "name": "path",
+                                                                "type": "int",
+                                                                "direction": "in"
+                                                            },
+                                                            {
+                                                                "name": "image",
+                                                                "type": "int",
+                                                                "direction": "in"
+                                                            }
+                                                        ],
+                                                        "config": {}
+                                                    }
+                                                ],
+                                                "disabled": [],
+                                                "remappings": [],
+                                                "transports": [],
+                                                "global_config": {}
+                                            }
+                                        }
+                                    ]
+                                }
+                            ],
+                            "operations": [
+                                {
+                                    "op": "remappings",
+                                    "entries": [
+                                        {
+                                            "module": {
+                                                "class": "wiring.Planner",
+                                                "name": "planner"
+                                            },
+                                            "stream": "path",
+                                            "to": "plan"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "op": "transports",
+                                    "entries": [
+                                        {
+                                            "name": "plan",
+                                            "type": "int",
+                                            "topic": "/planner/plan",
+                                            "raw": "/planner/plan"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        ],
+        "operations": [
+            {
+                "op": "disabled_modules",
+                "classes": [
+                    "wiring.Recorder"
+                ]
+            }
+        ]
+    },
+    "cases": [
+        {
+            "picks": {
+                "cameras": "two",
+                "planning": "on",
+                "recorder": "off"
+            },
+            "modules": [
+                {
+                    "name": "viewer",
+                    "class": "wiring.Viewer",
+                    "module": "Viewer",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "in",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "in",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "front/camera",
+                    "class": "wiring.Camera",
+                    "module": "Camera",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "out",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "rear/camera",
+                    "class": "wiring.Camera",
+                    "module": "Camera",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "rear/image",
+                            "topic": "/rear/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "out",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "planner",
+                    "class": "wiring.Planner",
+                    "module": "Planner",
+                    "streams": [
+                        {
+                            "name": "goal",
+                            "type": "int",
+                            "direction": "in",
+                            "wire": "goal",
+                            "topic": "/goal"
+                        },
+                        {
+                            "name": "path",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "plan",
+                            "topic": "/planner/plan"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "picks": {
+                "cameras": "one",
+                "planning": "on",
+                "recorder": "off"
+            },
+            "modules": [
+                {
+                    "name": "viewer",
+                    "class": "wiring.Viewer",
+                    "module": "Viewer",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "in",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "in",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "camera",
+                    "class": "wiring.Camera",
+                    "module": "Camera",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "out",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "planner",
+                    "class": "wiring.Planner",
+                    "module": "Planner",
+                    "streams": [
+                        {
+                            "name": "goal",
+                            "type": "int",
+                            "direction": "in",
+                            "wire": "goal",
+                            "topic": "/goal"
+                        },
+                        {
+                            "name": "path",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "plan",
+                            "topic": "/planner/plan"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "picks": {
+                "cameras": "two",
+                "planning": "off"
+            },
+            "modules": [
+                {
+                    "name": "viewer",
+                    "class": "wiring.Viewer",
+                    "module": "Viewer",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "in",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "in",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "front/camera",
+                    "class": "wiring.Camera",
+                    "module": "Camera",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "out",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "rear/camera",
+                    "class": "wiring.Camera",
+                    "module": "Camera",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "rear/image",
+                            "topic": "/rear/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "out",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "picks": {
+                "cameras": "two",
+                "planning": "on",
+                "recorder": "on"
+            },
+            "modules": [
+                {
+                    "name": "viewer",
+                    "class": "wiring.Viewer",
+                    "module": "Viewer",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "in",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "in",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "front/camera",
+                    "class": "wiring.Camera",
+                    "module": "Camera",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "out",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "rear/camera",
+                    "class": "wiring.Camera",
+                    "module": "Camera",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "rear/image",
+                            "topic": "/rear/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "out",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "planner",
+                    "class": "wiring.Planner",
+                    "module": "Planner",
+                    "streams": [
+                        {
+                            "name": "goal",
+                            "type": "int",
+                            "direction": "in",
+                            "wire": "goal",
+                            "topic": "/goal"
+                        },
+                        {
+                            "name": "path",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "plan",
+                            "topic": "/planner/plan"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "picks": {
+                "cameras": "one",
+                "planning": "off"
+            },
+            "modules": [
+                {
+                    "name": "viewer",
+                    "class": "wiring.Viewer",
+                    "module": "Viewer",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "in",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "in",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "camera",
+                    "class": "wiring.Camera",
+                    "module": "Camera",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "out",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "picks": {
+                "cameras": "one",
+                "planning": "on",
+                "recorder": "on"
+            },
+            "modules": [
+                {
+                    "name": "viewer",
+                    "class": "wiring.Viewer",
+                    "module": "Viewer",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "in",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "in",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "camera",
+                    "class": "wiring.Camera",
+                    "module": "Camera",
+                    "streams": [
+                        {
+                            "name": "image",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "image",
+                            "topic": "/image"
+                        },
+                        {
+                            "name": "tf",
+                            "type": "str",
+                            "direction": "out",
+                            "wire": "tf",
+                            "topic": "/tf"
+                        }
+                    ]
+                },
+                {
+                    "name": "planner",
+                    "class": "wiring.Planner",
+                    "module": "Planner",
+                    "streams": [
+                        {
+                            "name": "goal",
+                            "type": "int",
+                            "direction": "in",
+                            "wire": "goal",
+                            "topic": "/goal"
+                        },
+                        {
+                            "name": "path",
+                            "type": "int",
+                            "direction": "out",
+                            "wire": "plan",
+                            "topic": "/planner/plan"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -471,6 +471,7 @@
     ],
     "graph": [
         "BlueprintGraph",
+        "ChoiceResolutionError",
         "GRAPH_LAYOUT_SETTING",
         "GRAPH_LAYOUT_STORAGE_KEY",
         "GraphControls",
@@ -495,6 +496,7 @@
         "placeInOrder",
         "putView",
         "pythonBlockAt",
+        "resolveBlueprint",
         "saveGraphLayout",
         "searchGraph",
         "separate",

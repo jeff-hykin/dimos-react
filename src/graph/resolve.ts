@@ -16,20 +16,6 @@ export interface ConfigField {
     json_compatible?: boolean
 }
 
-/** What every instance of a module class shares. */
-export interface CompositionClass {
-    /** its name in a blueprint when not given one (instance_name) */
-    name: string
-    /** its name in dimos's module registry */
-    registry: string
-    /** its streams by their own names, before any remapping */
-    streams: Record<string, { direction: string; type: string }>
-    /** the Spec or module references it's handed */
-    module_refs: Record<string, { spec: string; optional: boolean }>
-    /** its config class's fields, or why they couldn't be read */
-    config: Record<string, ConfigField> | { error: string }
-}
-
 /** One .remappings() entry: its module (by class or instance), the stream, and its new name or the class it's handed. */
 export type CompositionRemapping = ({ class: string } | { instance: string }) & { stream: string; to: string | Tagged }
 
@@ -62,10 +48,16 @@ export type CompositionCall =
     | { requirements: unknown[] }
     | { configurators: unknown[] }
 
-/** Module.blueprint(**kwargs): its class and the kwargs as given (a secret as •••). */
+/** Module.blueprint(**kwargs) as written: class, name before any namespace, kwargs (a secret as •••), class's streams and config. */
 export interface CompositionModule {
     module: string
+    name: string
+    /** its name in dimos's module registry */
+    registry: string
     kwargs: Record<string, unknown>
+    streams: Record<string, { direction: string; type: string }>
+    module_refs: Record<string, { spec: string; optional: boolean }>
+    config: Record<string, ConfigField> | { error: string }
 }
 
 /** A node of the blueprint as its code wrote it; `calls` are the calls made on it, in order. */
@@ -75,11 +67,8 @@ export type CompositionNode =
     | { autoconnect: CompositionNode[]; calls?: CompositionCall[] }
     | { choice: string; default: string | null; choices: Record<string, CompositionNode> }
 
-/** GET /catalog/blueprints/{name}'s `composition`: the blueprint with nothing applied, and its module classes. */
-export interface Composition {
-    tree: CompositionNode
-    classes: Record<string, CompositionClass>
-}
+/** GET /catalog/blueprints/{name}'s composition (its composition_yaml, parsed): the blueprint with nothing applied. */
+export type Composition = CompositionNode
 
 export interface ResolvedStream {
     name: string
@@ -129,20 +118,16 @@ const streamName = (to: string | Tagged): string | null => typeof to === "string
 const pair = (first: string, second: string) => `${first}\u0000${second}`
 const NAMESPACE_PREFIX = /^[A-Za-z0-9_]+$/
 /** Module.name: the class's own name lowercased, unless the class says otherwise */
-const className = (path: string, classes: Record<string, CompositionClass>) =>
-    classes[path]?.name ?? (path.split(".").pop() ?? path).toLowerCase()
+/** Module.name of a class the tree doesn't hold: its own name lowercased */
+const className = (path: string) => (path.split(".").pop() ?? path).toLowerCase()
 
-function moduleOf(node: CompositionModule, classes: Record<string, CompositionClass>): SolidModule {
-    const known = classes[node.module]
-    const given = node.kwargs.instance_name
-    return {
-        name: typeof given === "string" ? given : className(node.module, classes),
-        class: node.module,
-        module: known?.registry ?? node.module.split(".").pop() ?? node.module,
-        streams: Object.entries(known?.streams ?? {}).map(([name, stream]) => ({ name, ...stream })),
-        kwargs: node.kwargs,
-    }
-}
+const moduleOf = (node: CompositionModule): SolidModule => ({
+    name: node.name,
+    class: node.module,
+    module: node.registry,
+    streams: Object.entries(node.streams).map(([name, stream]) => ({ name, ...stream })),
+    kwargs: node.kwargs,
+})
 
 const empty = (modules: SolidModule[]): Solid => ({
     modules,
@@ -165,7 +150,7 @@ function merged(parts: Solid[]): Solid {
     }
 }
 
-function instanceKey(solid: Solid, entry: CompositionRemapping, classes: Record<string, CompositionClass>): string {
+function instanceKey(solid: Solid, entry: CompositionRemapping): string {
     if ("instance" in entry) {
         return entry.instance
     }
@@ -176,7 +161,7 @@ function instanceKey(solid: Solid, entry: CompositionRemapping, classes: Record<
                 "Pass the instance name instead of the class.",
         )
     }
-    return names[0] ?? className(entry.class, classes)
+    return names[0] ?? className(entry.class)
 }
 
 const effectiveName = (remap: Map<string, string | null>, instance: string, stream: string): string | null =>
@@ -250,11 +235,11 @@ function namespaced(solid: Solid, prefix: string, shared: string[], shareTf: boo
     return { ...solid, modules, remap, transports }
 }
 
-function applied(solid: Solid, call: CompositionCall, classes: Record<string, CompositionClass>): Solid {
+function applied(solid: Solid, call: CompositionCall): Solid {
     if ("remappings" in call) {
         const remap = new Map(solid.remap)
         for (const entry of call.remappings) {
-            remap.set(pair(instanceKey(solid, entry, classes), entry.stream), streamName(entry.to))
+            remap.set(pair(instanceKey(solid, entry), entry.stream), streamName(entry.to))
         }
         return { ...solid, remap }
     }
@@ -281,7 +266,6 @@ function solidified(
     composition: Composition,
     picks: Record<string, string>,
 ): { solid: Solid; picks: Record<string, string> } {
-    const { classes } = composition
     const active = new Map<string, string>()
     const choices = new Map<string, string>()
     const resolve = (node: CompositionNode): Solid => {
@@ -306,11 +290,11 @@ function solidified(
             return resolve(node.choices[value])
         }
         const content = "autoconnect" in node ? merged(node.autoconnect.map(resolve)) : empty(
-            "blueprint" in node ? node.blueprint.map((each) => moduleOf(each, classes)) : [moduleOf(node, classes)],
+            "blueprint" in node ? node.blueprint.map(moduleOf) : [moduleOf(node)],
         )
-        return (node.calls ?? []).reduce((solid, call) => applied(solid, call, classes), content)
+        return (node.calls ?? []).reduce(applied, content)
     }
-    const solid = resolve(composition.tree)
+    const solid = resolve(composition)
     const unused = Object.keys(picks).filter((id) => !active.has(id)).sort()
     if (unused.length) {
         throw new ChoiceResolutionError(`no active choice named ${unused.join(", ")}`)

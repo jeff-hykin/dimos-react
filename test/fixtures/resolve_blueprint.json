@@ -1,463 +1,619 @@
 {
  "composition": {
-  "tree": {
-   "autoconnect": [
-    {
-     "module": "wiring.Viewer",
-     "kwargs": {}
+  "autoconnect": [
+   {
+    "module": "wiring.Viewer",
+    "name": "viewer",
+    "registry": "Viewer",
+    "kwargs": {},
+    "streams": {
+     "image": {
+      "direction": "in",
+      "type": "int"
+     },
+     "tf": {
+      "direction": "in",
+      "type": "str"
+     }
     },
-    {
-     "choice": "cameras",
-     "default": "two",
-     "choices": {
-      "one": {
-       "module": "wiring.Camera",
-       "kwargs": {}
+    "module_refs": {},
+    "config": {
+     "default_rpc_timeout": {
+      "type": "float",
+      "default": 120.0,
+      "description": null,
+      "required": false,
+      "secret": false,
+      "base": true,
+      "json_compatible": true,
+      "schema": {
+       "type": "number"
+      }
+     },
+     "rpc_timeouts": {
+      "type": "dict[str, float]",
+      "default": {
+       "build": 86400.0,
+       "start": 1200.0,
+       "infer": 86400.0
       },
-      "two": {
-       "autoconnect": [
+      "description": null,
+      "required": false,
+      "secret": false,
+      "base": true,
+      "json_compatible": true,
+      "schema": {
+       "additionalProperties": {
+        "type": "number"
+       },
+       "type": "object"
+      }
+     },
+     "frame_id_prefix": {
+      "type": "str | None",
+      "default": null,
+      "description": null,
+      "required": false,
+      "secret": false,
+      "base": true,
+      "json_compatible": true,
+      "schema": {
+       "anyOf": [
         {
-         "module": "wiring.Camera",
-         "kwargs": {},
-         "calls": [
-          {
-           "namespace": {
-            "prefix": "front",
-            "shared": [
-             "image"
-            ]
-           }
-          }
-         ]
+         "type": "string"
         },
         {
-         "module": "wiring.Camera",
-         "kwargs": {},
-         "calls": [
-          {
-           "namespace": {
-            "prefix": "rear"
-           }
-          }
-         ]
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "frame_id": {
+      "type": "str | None",
+      "default": null,
+      "description": null,
+      "required": false,
+      "secret": false,
+      "base": true,
+      "json_compatible": true,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
         }
        ]
       }
      }
-    },
-    {
-     "choice": "planning",
-     "default": "on",
-     "choices": {
-      "off": {
-       "autoconnect": []
+    }
+   },
+   {
+    "choice": "cameras",
+    "default": "two",
+    "choices": {
+     "one": {
+      "module": "wiring.Camera",
+      "name": "camera",
+      "registry": "Camera",
+      "kwargs": {},
+      "streams": {
+       "image": {
+        "direction": "out",
+        "type": "int"
+       },
+       "tf": {
+        "direction": "out",
+        "type": "str"
+       }
       },
-      "on": {
-       "autoconnect": [
-        {
-         "module": "wiring.Planner",
-         "kwargs": {}
+      "module_refs": {},
+      "config": {
+       "default_rpc_timeout": {
+        "type": "float",
+        "default": 120.0,
+        "description": null,
+        "required": false,
+        "secret": false,
+        "base": true,
+        "json_compatible": true,
+        "schema": {
+         "type": "number"
+        }
+       },
+       "rpc_timeouts": {
+        "type": "dict[str, float]",
+        "default": {
+         "build": 86400.0,
+         "start": 1200.0,
+         "infer": 86400.0
         },
-        {
-         "choice": "recorder",
-         "default": "off",
-         "choices": {
-          "off": {
-           "autoconnect": []
+        "description": null,
+        "required": false,
+        "secret": false,
+        "base": true,
+        "json_compatible": true,
+        "schema": {
+         "additionalProperties": {
+          "type": "number"
+         },
+         "type": "object"
+        }
+       },
+       "frame_id_prefix": {
+        "type": "str | None",
+        "default": null,
+        "description": null,
+        "required": false,
+        "secret": false,
+        "base": true,
+        "json_compatible": true,
+        "schema": {
+         "anyOf": [
+          {
+           "type": "string"
           },
-          "on": {
-           "module": "wiring.Recorder",
-           "kwargs": {}
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "frame_id": {
+        "type": "str | None",
+        "default": null,
+        "description": null,
+        "required": false,
+        "secret": false,
+        "base": true,
+        "json_compatible": true,
+        "schema": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "two": {
+      "autoconnect": [
+       {
+        "module": "wiring.Camera",
+        "name": "camera",
+        "registry": "Camera",
+        "kwargs": {},
+        "streams": {
+         "image": {
+          "direction": "out",
+          "type": "int"
+         },
+         "tf": {
+          "direction": "out",
+          "type": "str"
+         }
+        },
+        "module_refs": {},
+        "config": {
+         "default_rpc_timeout": {
+          "type": "float",
+          "default": 120.0,
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "type": "number"
+          }
+         },
+         "rpc_timeouts": {
+          "type": "dict[str, float]",
+          "default": {
+           "build": 86400.0,
+           "start": 1200.0,
+           "infer": 86400.0
+          },
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "additionalProperties": {
+            "type": "number"
+           },
+           "type": "object"
+          }
+         },
+         "frame_id_prefix": {
+          "type": "str | None",
+          "default": null,
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "frame_id": {
+          "type": "str | None",
+          "default": null,
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         }
+        },
+        "calls": [
+         {
+          "namespace": {
+           "prefix": "front",
+           "shared": [
+            "image"
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "module": "wiring.Camera",
+        "name": "camera",
+        "registry": "Camera",
+        "kwargs": {},
+        "streams": {
+         "image": {
+          "direction": "out",
+          "type": "int"
+         },
+         "tf": {
+          "direction": "out",
+          "type": "str"
+         }
+        },
+        "module_refs": {},
+        "config": {
+         "default_rpc_timeout": {
+          "type": "float",
+          "default": 120.0,
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "type": "number"
+          }
+         },
+         "rpc_timeouts": {
+          "type": "dict[str, float]",
+          "default": {
+           "build": 86400.0,
+           "start": 1200.0,
+           "infer": 86400.0
+          },
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "additionalProperties": {
+            "type": "number"
+           },
+           "type": "object"
+          }
+         },
+         "frame_id_prefix": {
+          "type": "str | None",
+          "default": null,
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "frame_id": {
+          "type": "str | None",
+          "default": null,
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         }
+        },
+        "calls": [
+         {
+          "namespace": {
+           "prefix": "rear"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "choice": "planning",
+    "default": "on",
+    "choices": {
+     "off": {
+      "autoconnect": []
+     },
+     "on": {
+      "autoconnect": [
+       {
+        "module": "wiring.Planner",
+        "name": "planner",
+        "registry": "Planner",
+        "kwargs": {},
+        "streams": {
+         "goal": {
+          "direction": "in",
+          "type": "int"
+         },
+         "path": {
+          "direction": "out",
+          "type": "int"
+         }
+        },
+        "module_refs": {},
+        "config": {
+         "default_rpc_timeout": {
+          "type": "float",
+          "default": 120.0,
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "type": "number"
+          }
+         },
+         "rpc_timeouts": {
+          "type": "dict[str, float]",
+          "default": {
+           "build": 86400.0,
+           "start": 1200.0,
+           "infer": 86400.0
+          },
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "additionalProperties": {
+            "type": "number"
+           },
+           "type": "object"
+          }
+         },
+         "frame_id_prefix": {
+          "type": "str | None",
+          "default": null,
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         },
+         "frame_id": {
+          "type": "str | None",
+          "default": null,
+          "description": null,
+          "required": false,
+          "secret": false,
+          "base": true,
+          "json_compatible": true,
+          "schema": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ]
           }
          }
         }
-       ],
-       "calls": [
-        {
-         "remappings": [
-          {
-           "class": "wiring.Planner",
-           "stream": "path",
-           "to": "plan"
-          }
-         ]
-        },
-        {
-         "transports": [
-          {
-           "stream": "plan",
-           "type": "int",
-           "topic": "/planner/plan",
-           "raw": "/planner/plan",
-           "transport": {
-            "$type": "dimos.core.transport.LCMTransport",
-            "args": [
-             "/planner/plan"
-            ],
-            "kwargs": {}
+       },
+       {
+        "choice": "recorder",
+        "default": "off",
+        "choices": {
+         "off": {
+          "autoconnect": []
+         },
+         "on": {
+          "module": "wiring.Recorder",
+          "name": "recorder",
+          "registry": "Recorder",
+          "kwargs": {},
+          "streams": {
+           "path": {
+            "direction": "in",
+            "type": "int"
+           },
+           "image": {
+            "direction": "in",
+            "type": "int"
+           }
+          },
+          "module_refs": {},
+          "config": {
+           "default_rpc_timeout": {
+            "type": "float",
+            "default": 120.0,
+            "description": null,
+            "required": false,
+            "secret": false,
+            "base": true,
+            "json_compatible": true,
+            "schema": {
+             "type": "number"
+            }
+           },
+           "rpc_timeouts": {
+            "type": "dict[str, float]",
+            "default": {
+             "build": 86400.0,
+             "start": 1200.0,
+             "infer": 86400.0
+            },
+            "description": null,
+            "required": false,
+            "secret": false,
+            "base": true,
+            "json_compatible": true,
+            "schema": {
+             "additionalProperties": {
+              "type": "number"
+             },
+             "type": "object"
+            }
+           },
+           "frame_id_prefix": {
+            "type": "str | None",
+            "default": null,
+            "description": null,
+            "required": false,
+            "secret": false,
+            "base": true,
+            "json_compatible": true,
+            "schema": {
+             "anyOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "frame_id": {
+            "type": "str | None",
+            "default": null,
+            "description": null,
+            "required": false,
+            "secret": false,
+            "base": true,
+            "json_compatible": true,
+            "schema": {
+             "anyOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
            }
           }
-         ]
+         }
         }
-       ]
-      }
-     }
-    }
-   ],
-   "calls": [
-    {
-     "disabled_modules": [
-      "wiring.Recorder"
-     ]
-    }
-   ]
-  },
-  "classes": {
-   "wiring.Viewer": {
-    "name": "viewer",
-    "registry": "Viewer",
-    "streams": {
-     "image": {
-      "direction": "in",
-      "type": "int"
-     },
-     "tf": {
-      "direction": "in",
-      "type": "str"
-     }
-    },
-    "module_refs": {},
-    "config": {
-     "default_rpc_timeout": {
-      "type": "float",
-      "default": 120.0,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "type": "number"
-      }
-     },
-     "rpc_timeouts": {
-      "type": "dict[str, float]",
-      "default": {
-       "build": 86400.0,
-       "start": 1200.0,
-       "infer": 86400.0
-      },
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "additionalProperties": {
-        "type": "number"
+       }
+      ],
+      "calls": [
+       {
+        "remappings": [
+         {
+          "class": "wiring.Planner",
+          "stream": "path",
+          "to": "plan"
+         }
+        ]
        },
-       "type": "object"
-      }
-     },
-     "frame_id_prefix": {
-      "type": "str | None",
-      "default": null,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
-     },
-     "frame_id": {
-      "type": "str | None",
-      "default": null,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
-     }
-    }
-   },
-   "wiring.Camera": {
-    "name": "camera",
-    "registry": "Camera",
-    "streams": {
-     "image": {
-      "direction": "out",
-      "type": "int"
-     },
-     "tf": {
-      "direction": "out",
-      "type": "str"
-     }
-    },
-    "module_refs": {},
-    "config": {
-     "default_rpc_timeout": {
-      "type": "float",
-      "default": 120.0,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "type": "number"
-      }
-     },
-     "rpc_timeouts": {
-      "type": "dict[str, float]",
-      "default": {
-       "build": 86400.0,
-       "start": 1200.0,
-       "infer": 86400.0
-      },
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "additionalProperties": {
-        "type": "number"
-       },
-       "type": "object"
-      }
-     },
-     "frame_id_prefix": {
-      "type": "str | None",
-      "default": null,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
-     },
-     "frame_id": {
-      "type": "str | None",
-      "default": null,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
-     }
-    }
-   },
-   "wiring.Planner": {
-    "name": "planner",
-    "registry": "Planner",
-    "streams": {
-     "goal": {
-      "direction": "in",
-      "type": "int"
-     },
-     "path": {
-      "direction": "out",
-      "type": "int"
-     }
-    },
-    "module_refs": {},
-    "config": {
-     "default_rpc_timeout": {
-      "type": "float",
-      "default": 120.0,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "type": "number"
-      }
-     },
-     "rpc_timeouts": {
-      "type": "dict[str, float]",
-      "default": {
-       "build": 86400.0,
-       "start": 1200.0,
-       "infer": 86400.0
-      },
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "additionalProperties": {
-        "type": "number"
-       },
-       "type": "object"
-      }
-     },
-     "frame_id_prefix": {
-      "type": "str | None",
-      "default": null,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
-     },
-     "frame_id": {
-      "type": "str | None",
-      "default": null,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
-     }
-    }
-   },
-   "wiring.Recorder": {
-    "name": "recorder",
-    "registry": "Recorder",
-    "streams": {
-     "path": {
-      "direction": "in",
-      "type": "int"
-     },
-     "image": {
-      "direction": "in",
-      "type": "int"
-     }
-    },
-    "module_refs": {},
-    "config": {
-     "default_rpc_timeout": {
-      "type": "float",
-      "default": 120.0,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "type": "number"
-      }
-     },
-     "rpc_timeouts": {
-      "type": "dict[str, float]",
-      "default": {
-       "build": 86400.0,
-       "start": 1200.0,
-       "infer": 86400.0
-      },
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "additionalProperties": {
-        "type": "number"
-       },
-       "type": "object"
-      }
-     },
-     "frame_id_prefix": {
-      "type": "str | None",
-      "default": null,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
-     },
-     "frame_id": {
-      "type": "str | None",
-      "default": null,
-      "description": null,
-      "required": false,
-      "secret": false,
-      "base": true,
-      "json_compatible": true,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
+       {
+        "transports": [
+         {
+          "stream": "plan",
+          "type": "int",
+          "topic": "/planner/plan",
+          "raw": "/planner/plan",
+          "transport": {
+           "$type": "dimos.core.transport.LCMTransport",
+           "args": [
+            "/planner/plan"
+           ],
+           "kwargs": {}
+          }
+         }
+        ]
+       }
+      ]
      }
     }
    }
-  }
+  ],
+  "calls": [
+   {
+    "disabled_modules": [
+     "wiring.Recorder"
+    ]
+   }
+  ]
  },
  "cases": [
   {

@@ -6,46 +6,95 @@ export interface CompositionStream {
     direction: string
 }
 
-export interface CompositionModule {
-    name: string
-    class: string
-    module: string
-    streams: CompositionStream[]
-    config?: Record<string, unknown>
+/** A value JSON can't hold as is, tagged by the gateway: `$class` for a class, `$function` for a function, else `$type`. */
+export type Tagged = { $class: string } | { $function: string } | { $type: string; [key: string]: unknown }
+
+/** One field of a module's config class: its type, default (a secret's as •••) and description. */
+export interface ConfigField {
+    type: string
+    default: unknown
+    description: string | null
+    required: boolean
+    secret: boolean
+    base: boolean
+    choices?: unknown[]
+    schema?: unknown
+    json_compatible?: boolean
 }
 
-/** A pinned transport: the topic it shows, and the topic string a namespace moves (null: it can't be namespaced). */
+export interface CompositionModule {
+    /** its name in the blueprint (instance_name, else its class's name) */
+    name: string
+    instance_name: string | null
+    class: string
+    /** its name in dimos's module registry */
+    module: string
+    /** as the module declares them, before any remapping */
+    streams: CompositionStream[]
+    /** Spec or module references it's handed */
+    module_refs: { name: string; spec: string; optional: boolean }[]
+    /** what the blueprint passes it, as given (a secret as •••) */
+    kwargs: Record<string, unknown>
+    /** its config class's fields, or why they couldn't be read */
+    config: Record<string, ConfigField> | { error: string }
+}
+
+/** A pinned transport: the topic it shows, the topic string a namespace moves (null: it can't), and the transport. */
 export interface CompositionTransport {
     name: string
     type: string
     topic: string | null
     raw: string | null
+    transport: unknown
 }
 
-/** A stream remapping; `to` is null for a module-ref remapping (a class or Spec), which wires no stream. */
+/** A stream remapping; `to` is a stream name, or a tagged class or Spec for a module reference (which wires no stream). */
 export interface CompositionRemapping {
     instance: string
     stream: string
-    to: string | null
+    to: string | Tagged
+}
+
+/** A .hosted() placement: the modules scheduled as one unit, and what host it needs. */
+export interface CompositionPlacement {
+    modules: string[]
+    host: string | null
+    tags: Record<string, string | boolean>
+    local: boolean
+    prefer: string | null
+    minimum: Record<string, number>
 }
 
 export type ModuleKey = { instance: string } | { class: string; name: string }
 
+/** A MetaBlueprint call, kept unapplied in the order made; applied after its parts resolve. */
 export type CompositionOperation =
-    | { op: "remappings"; entries: { module: ModuleKey; stream: string; to: string | null }[] }
+    | { op: "remappings"; entries: { module: ModuleKey; stream: string; to: string | Tagged }[] }
     | { op: "transports"; entries: CompositionTransport[] }
     | { op: "disabled_modules"; classes: string[] }
     | { op: "global_config"; values: Record<string, unknown> }
     | { op: "namespace"; prefix: string; shared: string[]; share_tf: boolean }
+    | {
+        op: "hosted"
+        host: string | null
+        tags: Record<string, string | boolean> | null
+        prefer: string | null
+        local: boolean
+        minimum: Record<string, number> | null
+    }
+    | { op: "requirements" | "configurators"; checks: unknown[] }
 
 export type Composition =
     | {
         kind: "blueprint"
         modules: CompositionModule[]
-        disabled: string[]
+        disabled_modules: string[]
         remappings: CompositionRemapping[]
         transports: CompositionTransport[]
-        global_config?: Record<string, unknown>
+        global_config: Record<string, unknown>
+        requirements: unknown[]
+        configurators: unknown[]
+        hosted: CompositionPlacement[]
     }
     | { kind: "meta"; parts: Composition[]; operations: CompositionOperation[] }
     | { kind: "choice"; id: string; default: string | null; options: { value: string; fragment: Composition }[] }
@@ -56,12 +105,8 @@ export interface ResolvedStream extends CompositionStream {
     topic: string | null
 }
 
-export interface ResolvedModule {
-    name: string
-    class: string
-    module: string
+export interface ResolvedModule extends Omit<CompositionModule, "streams"> {
     streams: ResolvedStream[]
-    config?: Record<string, unknown>
 }
 
 export interface ResolvedBlueprint {
@@ -82,16 +127,18 @@ interface Solid {
     globalConfig: Record<string, unknown>
 }
 
+/** A remapping's stream name; null for a module reference's class or Spec. */
+const streamName = (to: string | Tagged): string | null => typeof to === "string" ? to : null
 const pair = (first: string, second: string) => `${first}\u0000${second}`
 const NAMESPACE_PREFIX = /^[A-Za-z0-9_]+$/
 
 function solidOf(blueprint: Extract<Composition, { kind: "blueprint" }>): Solid {
     return {
         modules: blueprint.modules,
-        disabled: blueprint.disabled,
-        remap: new Map(blueprint.remappings.map((entry) => [pair(entry.instance, entry.stream), entry.to])),
+        disabled: blueprint.disabled_modules,
+        remap: new Map(blueprint.remappings.map((entry) => [pair(entry.instance, entry.stream), streamName(entry.to)])),
         transports: new Map(blueprint.transports.map((entry) => [pair(entry.name, entry.type), entry])),
-        globalConfig: blueprint.global_config ?? {},
+        globalConfig: blueprint.global_config,
     }
 }
 
@@ -198,7 +245,7 @@ function applied(solid: Solid, operation: CompositionOperation): Solid {
         case "remappings": {
             const remap = new Map(solid.remap)
             for (const entry of operation.entries) {
-                remap.set(pair(instanceKey(solid, entry.module), entry.stream), entry.to)
+                remap.set(pair(instanceKey(solid, entry.module), entry.stream), streamName(entry.to))
             }
             return { ...solid, remap }
         }
@@ -216,6 +263,11 @@ function applied(solid: Solid, operation: CompositionOperation): Solid {
             return { ...solid, globalConfig: { ...solid.globalConfig, ...operation.values } }
         case "namespace":
             return namespaced(solid, operation.prefix, operation.shared, operation.share_tf)
+        // where modules run and what's checked before they start: no change to the graph
+        case "hosted":
+        case "requirements":
+        case "configurators":
+            return solid
     }
 }
 

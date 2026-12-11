@@ -1,9 +1,4 @@
-// Works out every theme variable up front: var(), calc(), color-mix(), relative oklch(from …) and gradients become plain
-// values (colors as #rrggbb / rgb(r g b / a), lengths in px, numbers), so anything can use a theme without a CSS
-// engine (Android, the Rust side, tests). What it can't work out is refused: a theme is only what this can resolve.
-//
-//     resolveTheme({ "--dimos-desktop--a": "#fff", "--dimos-desktop--b": "color-mix(in oklab, var(--dimos-desktop--a) 50%, black)" })
-//     → { values: { "--dimos-desktop--a": { css: "#ffffff", … }, "--dimos-desktop--b": { css: "#636363", … } }, problems: [] }
+// Works out every theme variable up front (var, calc, color-mix, relative colors, gradients) into plain values; what it can't work out is refused.
 
 export type Rgba = [r: number, g: number, b: number, a: number] // sRGB 0..1, alpha 0..1
 export type Stop = { color: Rgba; at: string[] } | { hint: string }
@@ -484,7 +479,6 @@ export function reversedStops(stops: Stop[]): Stop[] {
 }
 export const reversedListCss = (stops: Stop[]) => stopsCss(reversedStops(stops))
 
-// any node, worked out, as CSS text
 // functions kept as written, their arguments worked out (timing functions and filters)
 const KEEP = new Set(["cubic-bezier", "steps", "blur", "brightness", "contrast", "drop-shadow", "grayscale", "hue-rotate", "invert", "opacity", "saturate", "sepia"])
 function text(node: Node): string {

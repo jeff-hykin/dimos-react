@@ -799,7 +799,7 @@ export interface SparklineProps extends
     width?: number
     /** px */
     height?: number
-    /** a CSS color, default var(--primary) */
+    /** a CSS color, default var(--dimos-desktop--primary--fg--accent) */
     color?: string
     /** shade under the line (default true) */
     fill?: boolean
@@ -810,12 +810,12 @@ export interface SparklineProps extends
     title?: string
 }
 
-/** A tiny line chart (rates, latency, battery). `color`: a CSS color, default var(--primary). */
+/** A tiny line chart (rates, latency, battery). `color`: a CSS color, default var(--dimos-desktop--primary--fg--accent). */
 export function Sparkline({
     values = [],
     width = 120,
     height = 28,
-    color = "var(--primary)",
+    color = "var(--dimos-desktop--primary--fg--accent)",
     fill = true,
     min,
     max,

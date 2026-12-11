@@ -31,7 +31,11 @@ export function InputDevicesSection() {
                 <ThumbStick
                     label="touch anywhere"
                     onMove={(x, y) => setThumb({ x, y })}
-                    style={{ height: 180, border: "1px dashed var(--border)", borderRadius: "var(--radius)" }}
+                    style={{
+                        height: 180,
+                        border: "1px dashed var(--dimos-desktop--line--normal)",
+                        borderRadius: "var(--dimos-desktop--effect--radius-md)",
+                    }}
                 />
                 <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 8 }}>
                     <StickIndicator value={thumb} size={28} label="thumb" />
@@ -47,8 +51,8 @@ export function InputDevicesSection() {
                         position: "relative",
                         width: (dragBox ?? box).width,
                         height: (dragBox ?? box).height,
-                        border: "1px solid var(--border)",
-                        borderRadius: "var(--radius)",
+                        border: "1px solid var(--dimos-desktop--line--normal)",
+                        borderRadius: "var(--dimos-desktop--effect--radius-md)",
                     }}
                 >
                     <span

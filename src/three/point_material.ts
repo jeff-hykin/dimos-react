@@ -7,7 +7,7 @@ import * as THREE from "three"
 import { gradientTexture } from "./gradients.ts"
 import { DEFAULT_PERIOD, isPalette } from "../colormaps.ts"
 
-/** What glow splats fade into: the page behind the canvas (Viewer.setTheme keeps it on --scene-bg). */
+/** What glow splats fade into: the page behind the canvas (Viewer.setTheme keeps it on --dimos-desktop--view--bg). */
 export const splatBackground = new THREE.Color().setRGB(0, 0, 0, THREE.NoColorSpace)
 
 /** The point styles; each is a shader path selected by `uStyle` (plus a define when its shading differs). */

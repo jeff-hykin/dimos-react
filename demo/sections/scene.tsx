@@ -231,13 +231,19 @@ function LiveDemo() {
                         colorMode="height"
                         gradient={gradient}
                     />
-                    <PointCloud topic={LIDAR_KEY} style="disc" size={0.05} colorMode="solid" color="var(--warn)" />
+                    <PointCloud
+                        topic={LIDAR_KEY}
+                        style="disc"
+                        size={0.05}
+                        colorMode="solid"
+                        color="var(--dimos-desktop--primary--fg--warn)"
+                    />
                     <Path topic={PATH_KEY} width={4} onTop={onTop} />
                     <Pose
                         topic={ODOM_KEY}
                         trail={true}
                         axesSize={0}
-                        color="var(--accent-alt)"
+                        color="var(--dimos-desktop--primary--fg--accent-alt)"
                         width={2}
                         onTop={onTop}
                     />

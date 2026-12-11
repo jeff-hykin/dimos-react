@@ -6,7 +6,7 @@ export const MEDIA_CSS = /* css */ `
     display: block;
     overflow: hidden;
     min-height: 0;
-    background: var(--scene-bg, var(--bg));
+    background: var(--dimos-desktop--view--bg, var(--dimos-desktop--primary--bg--page));
 }
 .dr-image__media {
     position: absolute;
@@ -24,7 +24,7 @@ export const MEDIA_CSS = /* css */ `
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     opacity: 0.6;
 }
 
@@ -33,9 +33,9 @@ export const MEDIA_CSS = /* css */ `
     display: flex;
     flex-direction: column;
     min-width: 0;
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    color: var(--fg);
+    background: var(--dimos-desktop--primary--bg--panel);
+    border-top: 1px solid var(--dimos-desktop--line--normal);
+    color: var(--dimos-desktop--primary--fg--normal);
 }
 .dr-playback__bar {
     display: flex;
@@ -51,12 +51,12 @@ export const MEDIA_CSS = /* css */ `
     flex: none;
 }
 .dr-playback__time {
-    font: 12px var(--mono);
+    font: 12px var(--dimos-desktop--font--mono);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
-.dr-playback__now { color: var(--fg); }
-.dr-playback__length { color: var(--muted-fg); }
+.dr-playback__now { color: var(--dimos-desktop--primary--fg--normal); }
+.dr-playback__length { color: var(--dimos-desktop--primary--fg--muted); }
 .dr-playback__speed { width: auto; }
 .dr-playback__expand {
     appearance: none;
@@ -65,17 +65,17 @@ export const MEDIA_CSS = /* css */ `
     gap: 4px;
     height: 28px;
     padding: 0 8px;
-    font: 500 12px var(--sans);
-    color: var(--muted-fg);
+    font: 500 12px var(--dimos-desktop--font--body);
+    color: var(--dimos-desktop--primary--fg--muted);
     background: transparent;
     border: 1px solid transparent;
-    border-radius: var(--radius);
+    border-radius: var(--dimos-desktop--effect--radius-md);
     cursor: pointer;
 }
-.dr-playback__expand:hover { color: var(--fg); background: var(--hover); }
+.dr-playback__expand:hover { color: var(--dimos-desktop--primary--fg--normal); background: var(--dimos-desktop--state--hover); }
 .dr-playback__expand:focus-visible { outline: none; box-shadow: var(--dr-focus); }
 .dr-playback__on,
-.dr-playback__on:hover { color: var(--primary); background: var(--sel); }
+.dr-playback__on:hover { color: var(--dimos-desktop--primary--fg--accent); background: var(--dimos-desktop--tint--bg--selected); }
 .dr-playback__lane {
     position: relative;
     flex: 1;
@@ -89,19 +89,19 @@ export const MEDIA_CSS = /* css */ `
 .dr-playback__window {
     position: absolute;
     top: -16px;
-    font: 10.5px var(--mono);
-    color: var(--muted-fg);
+    font: 10.5px var(--dimos-desktop--font--mono);
+    color: var(--dimos-desktop--primary--fg--muted);
     pointer-events: none;
     white-space: nowrap;
 }
-.dr-playback__hover { transform: translateX(-50%); color: var(--fg); }
+.dr-playback__hover { transform: translateX(-50%); color: var(--dimos-desktop--primary--fg--normal); }
 .dr-playback__window { right: 0; }
 .dr-playback__rows {
     display: flex;
     flex-direction: column;
     max-height: min(40vh, 360px);
     overflow-y: auto;
-    border-top: 1px solid var(--hair);
+    border-top: 1px solid var(--dimos-desktop--line--hair);
 }
 .dr-playback__row {
     display: flex;
@@ -113,7 +113,7 @@ export const MEDIA_CSS = /* css */ `
        min-height and its text would spill over the row below -- which the narrow layout always hit,
        because there the name is two lines (37px) and min-height is 30px */
     flex-shrink: 0;
-    border-bottom: 1px solid var(--hair);
+    border-bottom: 1px solid var(--dimos-desktop--line--hair);
 }
 .dr-playback__row--busy { opacity: 0.5; pointer-events: none; }
 .dr-playback__name {
@@ -131,15 +131,15 @@ export const MEDIA_CSS = /* css */ `
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font: 12px var(--mono);
-    color: var(--muted-fg);
+    font: 12px var(--dimos-desktop--font--mono);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
-.dr-playback__row--active .dr-playback__label { color: var(--fg); }
+.dr-playback__row--active .dr-playback__label { color: var(--dimos-desktop--primary--fg--normal); }
 .dr-playback__meta,
 .dr-playback__count {
     flex: none;
-    font: 11px var(--mono);
-    color: var(--muted-fg);
+    font: 11px var(--dimos-desktop--font--mono);
+    color: var(--dimos-desktop--primary--fg--muted);
     white-space: nowrap;
 }
 .dr-playback__row .dr-playback__lane { height: 22px; }
@@ -148,15 +148,15 @@ export const MEDIA_CSS = /* css */ `
     inset: 0;
     width: 100%;
     height: 100%;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
-.dr-playback__row--active .dr-playback__ticks { color: var(--primary); }
+.dr-playback__row--active .dr-playback__ticks { color: var(--dimos-desktop--primary--fg--accent); }
 .dr-playback__cursor {
     position: absolute;
     top: 0;
     bottom: 0;
     width: 1px;
-    background: var(--primary);
+    background: var(--dimos-desktop--primary--fg--accent);
     pointer-events: none;
 }
 @media (max-width: 700px) {

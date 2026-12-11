@@ -19,7 +19,7 @@ export class LabelPool {
     }
 
     /**
-     * @param color any CSS color (a token like "var(--warn)" works)
+     * @param color any CSS color (a token like "var(--dimos-desktop--primary--fg--warn)" works)
      */
     place(text: string, position: THREE.Vector3, color?: string): CSS2DObject {
         let label = this.#labels[this.#used]

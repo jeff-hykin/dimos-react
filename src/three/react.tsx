@@ -854,7 +854,7 @@ export function TopicLayers({ manager }: { manager: LayerManager }) {
 }
 
 /**
- * The TF tree drawn: an axes gizmo per frame (theme --axis-x/y/z), its name, and a line to its parent. A big tree
+ * The TF tree drawn: an axes gizmo per frame (theme --dimos-desktop--robot--axis-x/y/z), its name, and a line to its parent. A big tree
  * names only `named` frames (and the fixed frame) past `maxNames`.
  */
 export function TfFrames({
@@ -928,7 +928,7 @@ export interface PointCloudProps {
 /**
  * A point cloud: from a topic (sensor_msgs.PointCloud2 through the gateway's dimos_lcm_pointcloud2 encoding at this
  * viewer's bandwidth preset, or any source publishing `{ positions, intensity?, frame? }` or a decoded PointCloud2) or
- * from `points` props. `color`: the solid color (CSS or a token like "var(--primary)"; colorMode "solid"); `maxHz` /
+ * from `points` props. `color`: the solid color (CSS or a token like "var(--dimos-desktop--primary--fg--accent)"; colorMode "solid"); `maxHz` /
  * `quality` pin the subscription instead of the viewer's preset.
  */
 export function PointCloud({
@@ -1006,12 +1006,12 @@ export interface PathProps {
     onStatus?: (status: LayerStatus) => void
 }
 
-/** A path as a thick line: a nav_msgs.Path topic, or `poses` (+ `frame`) as props. `color`: CSS or token (default var(--primary)). */
+/** A path as a thick line: a nav_msgs.Path topic, or `poses` (+ `frame`) as props. `color`: CSS or token (default var(--dimos-desktop--primary--fg--accent)). */
 export function Path({
     topic,
     poses,
     frame = "",
-    color = "var(--primary)",
+    color = "var(--dimos-desktop--primary--fg--accent)",
     width = 4,
     lift = 0.03,
     onTop = false,
@@ -1063,7 +1063,7 @@ export function Pose({
     trail = false,
     trailLength = 20000,
     jumpMeters = 2.5,
-    color = "var(--primary)",
+    color = "var(--dimos-desktop--primary--fg--accent)",
     width = 4,
     onTop = false,
     route = true,
@@ -1109,7 +1109,7 @@ export function PoseArray({
     topic,
     poses,
     frame = "",
-    color = "var(--accent-alt)",
+    color = "var(--dimos-desktop--primary--fg--accent-alt)",
     length = 0.4,
     width = 2,
     onTop = false,

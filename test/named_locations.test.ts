@@ -35,9 +35,16 @@ test("a theme color falls back through var()s to the first that's set", async ()
     const { testGlobals } = await import("./fake_globals.ts")
     const saved = [testGlobals.document, testGlobals.getComputedStyle]
     testGlobals.document = { body: {} }
-    testGlobals.getComputedStyle = () => ({ getPropertyValue: (name: string) => (name === "--info" ? "#00ff00" : "") })
+    testGlobals.getComputedStyle = () => ({
+        getPropertyValue: (name: string) => (name === "--dimos-desktop--primary--fg--info" ? "#00ff00" : ""),
+    })
     try {
-        assertEquals(cssColor("var(--entity-location, var(--info, var(--primary)))").getHexString(), "00ff00")
+        assertEquals(
+            cssColor(
+                "var(--entity-location, var(--dimos-desktop--primary--fg--info, var(--dimos-desktop--primary--fg--accent)))",
+            ).getHexString(),
+            "00ff00",
+        )
         assertEquals(cssColor("var(--unset)", "#ff0000").getHexString(), "ff0000")
     } finally {
         ;[testGlobals.document, testGlobals.getComputedStyle] = saved

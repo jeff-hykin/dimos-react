@@ -121,10 +121,10 @@ interface MapPalette {
     heatLut: RgbaPixels
 }
 function themePalette(): MapPalette {
-    const background = token("--scene-bg, var(--bg)")
-    const fg = token("--fg"),
-        muted = token("--muted-fg"),
-        primary = token("--primary")
+    const background = token("--dimos-desktop--view--bg, var(--dimos-desktop--primary--bg--page)")
+    const fg = token("--dimos-desktop--primary--fg--normal"),
+        muted = token("--dimos-desktop--primary--fg--muted"),
+        primary = token("--dimos-desktop--primary--fg--accent")
     const opaque = (color: Rgba): Rgba => [color[0], color[1], color[2], 255]
     const base = opaque(background)
     const clear = [0, 0, 0, 0]
@@ -133,10 +133,10 @@ function themePalette(): MapPalette {
         fg,
         muted,
         primary,
-        robot: token("--warn"),
-        path: token("--ok"),
-        axisX: css(token("--axis-x")),
-        axisY: css(token("--axis-y")),
+        robot: token("--dimos-desktop--primary--fg--warn"),
+        path: token("--dimos-desktop--primary--fg--ok"),
+        axisX: css(token("--dimos-desktop--robot--axis-x")),
+        axisY: css(token("--dimos-desktop--robot--axis-y")),
         // free floor a shade off the background, costs toward the accent, walls in the text color, unknown clear
         gridLut: gridLut({
             free: blend(base, opaque(fg), 0.1),

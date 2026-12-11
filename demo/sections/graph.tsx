@@ -136,7 +136,11 @@ export function GraphSection() {
                     setView(state)
                     putView("demo", { ...state, blueprint: "unitree_go2" }, { fetch: desktop.fetch })
                 }}
-                style={{ height: 460, border: "1px solid var(--border)", borderRadius: "var(--radius)" }}
+                style={{
+                    height: 460,
+                    border: "1px solid var(--dimos-desktop--line--normal)",
+                    borderRadius: "var(--dimos-desktop--effect--radius-md)",
+                }}
             />
             <details>
                 <summary>

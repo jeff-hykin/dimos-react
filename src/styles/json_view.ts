@@ -3,7 +3,7 @@ export const JSON_VIEW_CSS = /* css */ `
 /* JsonView: no braces or quotes */
 .dr-json {
     font-size: 12px;
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
     min-width: 0;
 }
 .dr-json-str {
@@ -11,13 +11,13 @@ export const JSON_VIEW_CSS = /* css */ `
     overflow-wrap: anywhere;
 }
 .dr-json-num {
-    font-family: var(--mono);
-    color: var(--code-num, var(--warn));
+    font-family: var(--dimos-desktop--font--mono);
+    color: var(--dimos-desktop--code--number, var(--dimos-desktop--primary--fg--warn));
 }
-.dr-json-true { color: var(--ok); }
-.dr-json-false { color: var(--danger); }
+.dr-json-true { color: var(--dimos-desktop--primary--fg--ok); }
+.dr-json-false { color: var(--dimos-desktop--primary--fg--danger); }
 .dr-json-empty {
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     font-style: italic;
 }
 .dr-json-table {
@@ -29,13 +29,13 @@ export const JSON_VIEW_CSS = /* css */ `
     max-width: 100%;
 }
 .dr-json-key {
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     font-size: 10.5px;
 }
 .dr-json-value { min-width: 0; }
 .dr-json-value > .dr-json-table {
     padding-left: 8px;
-    border-left: 1px solid var(--hair);
+    border-left: 1px solid var(--dimos-desktop--line--hair);
 }
 .dr-json-list {
     margin: 0;
@@ -54,8 +54,8 @@ export const JSON_VIEW_CSS = /* css */ `
 .dr-json-inline > .dr-json-item {
     flex: none;
     padding: 0 6px;
-    border-radius: var(--radius-sm);
-    background: var(--hover);
+    border-radius: var(--dimos-desktop--effect--radius-sm);
+    background: var(--dimos-desktop--state--hover);
 }
 /* too wide: one item per line, numbered */
 .dr-json-column {
@@ -71,23 +71,23 @@ export const JSON_VIEW_CSS = /* css */ `
 }
 .dr-json-column > .dr-json-item::before {
     content: counter(dr-json);
-    color: var(--muted-fg);
-    font-family: var(--mono);
+    color: var(--dimos-desktop--primary--fg--muted);
+    font-family: var(--dimos-desktop--font--mono);
     font-size: 10px;
 }
 
 /* JsonLine */
 .dr-json-line {
-    font-family: var(--mono);
+    font-family: var(--dimos-desktop--font--mono);
     white-space: nowrap;
 }
-.dr-jl-key { color: var(--code-loc, var(--info)); }
-.dr-jl-str { color: var(--code-str); }
-.dr-jl-num { color: var(--code-num); }
-.dr-jl-bool { color: var(--code-kw); }
+.dr-jl-key { color: var(--dimos-desktop--code--location, var(--dimos-desktop--primary--fg--info)); }
+.dr-jl-str { color: var(--dimos-desktop--code--string); }
+.dr-jl-num { color: var(--dimos-desktop--code--number); }
+.dr-jl-bool { color: var(--dimos-desktop--code--keyword); }
 .dr-jl-null {
-    color: var(--code-com, var(--muted-fg));
+    color: var(--dimos-desktop--code--comment, var(--dimos-desktop--primary--fg--muted));
     font-style: italic;
 }
-.dr-jl-punct { color: var(--muted-fg); }
+.dr-jl-punct { color: var(--dimos-desktop--primary--fg--muted); }
 `

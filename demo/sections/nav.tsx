@@ -180,8 +180,8 @@ export function NavSection() {
                     style={{
                         display: "flex",
                         height: 260,
-                        border: "1px solid var(--border)",
-                        borderRadius: "var(--radius-lg)",
+                        border: "1px solid var(--dimos-desktop--line--normal)",
+                        borderRadius: "var(--dimos-desktop--effect--radius-lg)",
                         overflow: "hidden",
                     }}
                 >
@@ -219,7 +219,12 @@ export function NavSection() {
                         footer={<span className="dr-muted dr-small">6 topics</span>}
                     />
                     <div
-                        style={{ flex: 1, display: "grid", placeItems: "center", background: "var(--scene-bg)" }}
+                        style={{
+                            flex: 1,
+                            display: "grid",
+                            placeItems: "center",
+                            background: "var(--dimos-desktop--view--bg)",
+                        }}
                         className="dr-muted"
                     >
                         view

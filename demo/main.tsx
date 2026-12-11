@@ -446,7 +446,7 @@ function LayoutSection() {
                 >
                     <SearchInput value="" onChange={() => {}} placeholder="Search recordings…" />
                 </TopBar>
-                <div style={{ position: "relative", height: 150, background: "var(--scene-bg)" }}>
+                <div style={{ position: "relative", height: 150, background: "var(--dimos-desktop--view--bg)" }}>
                     <Hud position="top-left">
                         <Toolbar floating={true}>
                             <IconButton icon="layers" label="Layers" size="sm" />
@@ -659,9 +659,9 @@ style.textContent = `
 .demo-main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 80px; display: flex; flex-direction: column; gap: 28px; }
 .demo-section { display: flex; flex-direction: column; gap: 12px; }
 .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; align-items: start; }
-.demo-icons { color: var(--muted-fg); }
+.demo-icons { color: var(--dimos-desktop--primary--fg--muted); }
 .demo-wide { grid-column: 1 / -1; }
-.demo-target { display: flex; align-items: center; justify-content: center; height: 120px; border: 1px dashed var(--border-strong); border-radius: var(--radius); color: var(--muted-fg); background: var(--scene-bg); }
+.demo-target { display: flex; align-items: center; justify-content: center; height: 120px; border: 1px dashed var(--dimos-desktop--line--strong); border-radius: var(--dimos-desktop--effect--radius-md); color: var(--dimos-desktop--primary--fg--muted); background: var(--dimos-desktop--view--bg); }
 `
 document.head.append(style)
 createRoot(document.getElementById("root")!).render(

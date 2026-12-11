@@ -31,14 +31,23 @@ const PACKAGE_COLORS: Record<string, string> = {
 const PALETTE = ["info", "warn", "cat-1", "violet", "ok", "cat-2", "cat-3", "cat-4", "cat-5", "cat-6", "cat-7"]
 // tokens a skin may leave out, and what stands in
 const FALLBACKS: Record<string, string> = {
-    violet: "var(--info)",
-    "cat-1": "var(--primary)",
-    "cat-2": "var(--ok)",
-    "cat-3": "var(--violet, var(--info))",
-    "cat-4": "var(--warn)",
+    violet: "var(--dimos-desktop--primary--fg--info)",
+    "cat-1": "var(--dimos-desktop--primary--fg--accent)",
+    "cat-2": "var(--dimos-desktop--primary--fg--ok)",
+    "cat-3": "var(--dimos-desktop--primary--fg--violet, var(--dimos-desktop--primary--fg--info))",
+    "cat-4": "var(--dimos-desktop--primary--fg--warn)",
     "cat-5": "#d36ba6",
     "cat-6": "#a07ad8",
     "cat-7": "#7a8cf0",
+}
+
+// each short token's theme variable
+const TOKEN_VARS: Record<string, string> = {
+    warn: "--dimos-desktop--primary--fg--warn",
+    info: "--dimos-desktop--primary--fg--info",
+    ok: "--dimos-desktop--primary--fg--ok",
+    violet: "--dimos-desktop--primary--fg--violet",
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`cat-${n}`, `--dimos-desktop--chart--${n}`])),
 }
 
 /** A message type's short name: `sensor_msgs.Image` → `Image`. */
@@ -54,10 +63,11 @@ export function messageTypeToken(type: string | null | undefined): string {
     )
 }
 
-/** The CSS color a message type is drawn in: `var(--warn)`, … */
+/** The CSS color a message type is drawn in: `var(--dimos-desktop--primary--fg--warn)`, … */
 export function messageTypeColor(type: string | null | undefined): string {
     const token = messageTypeToken(type)
-    return FALLBACKS[token] ? `var(--${token}, ${FALLBACKS[token]})` : `var(--${token})`
+    const name = TOKEN_VARS[token]
+    return FALLBACKS[token] ? `var(${name}, ${FALLBACKS[token]})` : `var(${name})`
 }
 
 /** `12.3 Hz` (`123 Hz` from 100 up). */
@@ -81,7 +91,9 @@ export function heatStyle(value: number, max: number): CSSProperties | undefined
         return undefined
     }
     const t = Math.log1p(value) / Math.log1p(max)
-    const hue = `color-mix(in srgb, var(--close-red, var(--danger)) ${Math.round(t * 100)}%, var(--info))`
+    const hue = `color-mix(in srgb, var(--dimos-desktop--shell--close, var(--dimos-desktop--primary--fg--danger)) ${
+        Math.round(t * 100)
+    }%, var(--dimos-desktop--primary--fg--info))`
     return { background: `color-mix(in srgb, ${hue} ${Math.round(22 + 45 * t)}%, transparent)` }
 }
 

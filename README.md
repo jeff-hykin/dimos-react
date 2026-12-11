@@ -88,19 +88,30 @@ file, `dist-demo/index.html`.
 
 ## Theme
 
-Desktop serves every skin's tokens at `/theme.css` and saves the user's choice in localStorage (`portal.theme`,
-`portal.corners`). `<DimThemeProvider>` links that stylesheet when the page is a Desktop app (`/apps/<name>/`), sets
-`html[data-skin]` / `html[data-corners]`, and follows every change live (Settings → Appearance in Desktop reaches every
-open app through the `storage` event). Off Desktop it uses a bundled copy of the tokens (`src/theme/tokens.ts`,
-regenerated with `deno task sync-tokens`).
+Desktop serves every theme's variables (`--dimos-desktop--<group>--<name>`) at `/theme.css`. The theme is picked per
+browser: localStorage `dimos.theme` (the old `portal.theme` is adopted once), else the device's default for new web users
+(`GET /gateways/desktop/themes`), else Portal (always Portal off Desktop unless the page saved a pick). `<DimThemeProvider>`
+links that stylesheet when the page is a Desktop app (`/apps/<name>/`), sets `html[data-skin]` / `html[data-corners]`
+(`portal.corners`), and follows every change live: `storage` events, and the shell's `{type: "dimos-theme", id, preview,
+version}` messages (the tweaker's unsaved values, a changed custom theme). Off Desktop it uses a bundled copy of the
+variables (`src/theme/tokens.ts`, regenerated from a Desktop checkout with `deno task sync-tokens <dimos-desktop>`, which
+also copies Desktop's `ui/tools/theme_resolve.ts` to `src/theme/resolve.ts` unchanged). The old short names (`--bg`,
+`--primary`, …) are not in the bundled copy.
+
+For what CSS can't reach (canvases, 3D, native elements), `onTheme(callback)` calls `callback({ id, name, dark, css,
+values })` on load and on every change: `css` is the theme's merged variables as CSS text, `values` each variable worked
+out by `resolve.ts` (`{ kind: "color", css: "#rrggbb", rgba }`, gradients, plain px / numbers). In React,
+`useThemeInfo()` gives the same for the provider's theme.
 
 ```tsx
 <DimThemeProvider><App /></DimThemeProvider> // Desktop's skin, followed live
 <DimThemeProvider skin="research"><App /></DimThemeProvider> // pinned (screenshots, demos)
-const { skin, dark, corners, colors } = useTheme() // colors: --primary, --scene-bg, … for canvases / 3D
+const { skin, dark, corners, colors } = useTheme() // colors: --dimos-desktop--primary--fg--accent, --dimos-desktop--view--bg, … for canvases / 3D
+const theme = useThemeInfo() // { id, name, dark, css, values } (null until worked out)
+const off = onTheme(({ id, dark, values }) => paint(values["--dimos-desktop--primary--fg--accent"].css)) // no React
 ```
 
-Every component is styled only with Desktop's tokens (`var(--primary)`, `var(--radius)`, `color-mix()` of tokens: no
+Every component is styled only with Desktop's tokens (`var(--dimos-desktop--primary--fg--accent)`, `var(--dimos-desktop--effect--radius-md)`, `color-mix()` of tokens: no
 color literals, checked by `test/theme.test.ts`), with light rules plus `:root[data-dr-dark]` rules for dark skins, so
 an app looks like Desktop in every skin. Your own CSS can use the same tokens. `--dim-inset-bottom` etc. say how much of
 the page Desktop's dock covers.
@@ -142,7 +153,7 @@ The parts of a view onto a running dimOS (the gateway's blueprint view is built 
   (`resolveSchema`, `schemaKind`, `schemaNullable`) or a Python annotation (`pythonTypeKind`); `parseSettingText`,
   `settingText`, `settingLabel`, `sameValue`.
 - `TopicRates({ rows })` — topics with their Hz and bandwidth, each in its message type's color, hot cells tinted
-  (`heatStyle`), quiet rows dim. `messageTypeColor(type)` (`var(--warn)` for images, …), `messageTypeName`,
+  (`heatStyle`), quiet rows dim. `messageTypeColor(type)` (`var(--dimos-desktop--primary--fg--warn)` for images, …), `messageTypeName`,
   `formatRate`, `formatBandwidth`.
 - Framed by Desktop — `framedByDesktop()`, `toDesktop(message)`, `useDesktopMessage(type, handler)`,
   `useDesktopChrome()` (whether to draw your own top bar), `useDesktopEditor()` (`open(file, line)` in the user's
@@ -252,7 +263,7 @@ From props (a replay, a file, computed data): the same layers, no topic.
 <Scene3D fixedFrame="world" style={{ height: 480 }}>
     <TfFeed transforms={[{ parent: "world", child: "base_link", translation: [1, 2, 0], rotation: [0, 0, 0, 1] }]} />
     <PointCloud points={float32xyz} intensity={uint8} frame="world" colorMode="intensity" gradient="turbo" />
-    <Path poses={[[0, 0, 0], [1, 0, 0], [2, 1, 0]]} frame="world" color="var(--ok)" />
+    <Path poses={[[0, 0, 0], [1, 0, 0], [2, 1, 0]]} frame="world" color="var(--dimos-desktop--primary--fg--ok)" />
     <Pose pose={{ x: 1, y: 2, yaw: 0.5 }} frame="world" />
     <PoseArray poses={waypoints} frame="world" />
     <RobotModel kind="wheeled" pose={{ x: 1, y: 2, yaw: 0.5 }} poseFrame="world" />
@@ -275,8 +286,8 @@ children are laid over the canvas (use `className="dr-scene-overlay"` and positi
 up-and-back cycle every `period` meters, so floors read apart), `axis`, `rangeMin/Max`, `color`, `opacity`. `Path` —
 `topic` | `poses` (+ `frame`), `color`, `width` (px), `lift`. `Pose` — `topic` (Odometry / PoseStamped /
 PoseWithCovarianceStamped) | `pose` (+ `frame`), `axesSize`, `trail`, `trailLength`, `jumpMeters`,
-`onPose(matrixInFixedFrame)`. Colors accept any CSS color or a theme token (`"var(--primary)"`); axes use the theme's
-`--axis-x/y/z`. Every layer takes `onStatus({ info, problem, frame })` (e.g. "no TF path from lidar to world") and
+`onPose(matrixInFixedFrame)`. Colors accept any CSS color or a theme token (`"var(--dimos-desktop--primary--fg--accent)"`); axes use the theme's
+`--dimos-desktop--robot--axis-x/y/z`. Every layer takes `onStatus({ info, problem, frame })` (e.g. "no TF path from lidar to world") and
 `onTop` (default off): drawn over everything else, so walls and voxels in front never hide it, instead of sitting in
 the scene depth-tested. It switches live (no re-created layer, no resubscribe): the layer's objects move to a second
 render pass drawn after the depth buffer is cleared (`viewer.setOnTop(object, on)`, three.js layer channel
@@ -298,7 +309,7 @@ returns the view as a PNG data URL.
 re-creating the layer.
 
 ```tsx
-function Marker({ frame, color = "var(--warn)" }: { frame: string; color?: string }) {
+function Marker({ frame, color = "var(--dimos-desktop--primary--fg--warn)" }: { frame: string; color?: string }) {
     useLayer(({ viewer, tf }) => {
         const mesh = new THREE.Mesh(
             new THREE.SphereGeometry(0.2),

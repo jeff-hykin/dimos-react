@@ -1,12 +1,12 @@
 // Small stand-in models of a robot at its pose: a dog on four legs, a humanoid, a wheeled base, a quad-rotor drone,
 // or a plain arrow. Real-world sized, +x forward (REP-103), base_link at the body's center (ground robots stand on
-// z = -height). Colors come from the theme (--primary body, --muted-fg joints, --warn nose) unless given.
+// z = -height). Colors come from the theme (--dimos-desktop--primary--fg--accent body, --dimos-desktop--primary--fg--muted joints, --dimos-desktop--primary--fg--warn nose) unless given.
 import * as THREE from "three"
 import { themeColors } from "../theme/theme.ts"
 
 export const ROBOT_KINDS = ["dog", "humanoid", "wheeled", "drone", "arrow"]
 
-/** A model's colors: CSS colors or tokens like "var(--primary)". */
+/** A model's colors: CSS colors or tokens like "var(--dimos-desktop--primary--fg--accent)". */
 export interface RobotModelColors {
     body?: string
     dark?: string
@@ -21,7 +21,7 @@ interface Palette {
 
 type Vec3 = [number, number, number]
 
-/** A CSS color (or a token like "var(--primary)") as a THREE.Color; `fallback` when it can't be resolved. */
+/** A CSS color (or a token like "var(--dimos-desktop--primary--fg--accent)") as a THREE.Color; `fallback` when it can't be resolved. */
 export function cssColor(value: string | null | undefined, fallback = "#888888"): THREE.Color {
     let text = value
     // var(--a, <fallback>): --a's value, else the fallback (itself possibly another var(...))

@@ -196,7 +196,7 @@ export class BoxLayer {
         const top = new THREE.Vector3()
         for (const { box, matrix } of placed) {
             const [sx, sy, sz] = box.size ?? [0.1, 0.1, 0.1]
-            const color = cssColor(box.color ?? "var(--warn)")
+            const color = cssColor(box.color ?? "var(--dimos-desktop--primary--fg--warn)")
             pushBox(this.#lines, matrix, { x: sx, y: sy, z: sz }, color)
             if (box.fill) {
                 const fill = new THREE.Mesh(

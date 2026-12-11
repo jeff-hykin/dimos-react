@@ -1,7 +1,7 @@
 // Labeled points: visualization_msgs.EntityMarkers (dimos's people/objects/places, JSON after a u32 length, no
 // fingerprint), geometry_msgs.PointStamped (a clicked point, a goal) and visualization_msgs.InteractiveMarkerUpdate
 // (dimos's named locations: the whole list, each pose a place by its name). A sphere and a text label each, colored by
-// kind from the theme (--entity-person / --entity-object / --entity-location, else --danger / --ok / --info).
+// kind from the theme (--entity-person / --entity-object / --entity-location, else --dimos-desktop--primary--fg--danger / --dimos-desktop--primary--fg--ok / --dimos-desktop--primary--fg--info).
 import * as THREE from "three"
 import { LabelPool } from "../labels.ts"
 import { cssColor } from "../robot_model.ts"
@@ -35,11 +35,12 @@ export interface LabeledPointData {
 }
 
 const ENTITY_COLORS: Record<string, string> = {
-    person: "var(--entity-person, var(--danger))",
-    object: "var(--entity-object, var(--ok))",
-    location: "var(--entity-location, var(--info, var(--primary)))",
+    person: "var(--entity-person, var(--dimos-desktop--primary--fg--danger))",
+    object: "var(--entity-object, var(--dimos-desktop--primary--fg--ok))",
+    location:
+        "var(--entity-location, var(--dimos-desktop--primary--fg--info, var(--dimos-desktop--primary--fg--accent)))",
 }
-const OTHER = "var(--muted-fg)"
+const OTHER = "var(--dimos-desktop--primary--fg--muted)"
 
 /** EntityMarkers bytes (u32 big-endian length + JSON) → `{ label, color, position }[]`. */
 export function entitiesOf(bytes: Uint8Array): LabeledPoint[] {
@@ -200,7 +201,11 @@ export class LabeledPoints {
                 if (matrix) {
                     position.applyMatrix4(matrix)
                 }
-                entities.push({ label: item.label ?? "", color: item.color ?? "var(--warn)", position })
+                entities.push({
+                    label: item.label ?? "",
+                    color: item.color ?? "var(--dimos-desktop--primary--fg--warn)",
+                    position,
+                })
             }
             const signature = entities
                 .map(

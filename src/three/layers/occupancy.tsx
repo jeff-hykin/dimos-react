@@ -3,7 +3,7 @@
 // nav_msgs.OccupancyGrid (costmaps, 2D maps): one textured plane at the grid's origin. A costmap is drawn like a floor
 // plan: the floor where it's free, costs from the floor color toward the wall color, lethal cells as a bright rim
 // around a dimmer body; unknown is clear. A map is gray. Colors come from the theme (--scene-floor, --scene-wall,
-// --scene-wall-rim, falling back to --surface / --primary). The texture is rebuilt in place for a same-size grid.
+// --scene-wall-rim, falling back to --dimos-desktop--primary--bg--panel / --dimos-desktop--primary--fg--accent). The texture is rebuilt in place for a same-size grid.
 import * as THREE from "three"
 import { type Store, useStore } from "../store.ts"
 import { themeColors } from "../../theme/theme.ts"

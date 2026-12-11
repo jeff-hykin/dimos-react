@@ -9,36 +9,36 @@ import { COMPONENT_CSS } from "../src/theme/css.ts"
 
 // Desktop's theme contract (its /theme.css header): the required tokens every skin resolves
 const REQUIRED = [
-    "--bg",
-    "--fg",
-    "--muted-fg",
-    "--primary",
-    "--primary-fg",
-    "--ok",
-    "--warn",
-    "--danger",
-    "--info",
-    "--surface",
-    "--raised",
-    "--input-bg",
-    "--hover",
-    "--sel",
-    "--border",
-    "--border-strong",
-    "--hair",
-    "--radius",
-    "--radius-sm",
-    "--radius-lg",
-    "--radius-xl",
-    "--radius-pill",
-    "--shadow",
-    "--shadow-lg",
-    "--blur",
-    "--sans",
-    "--mono",
-    "--display",
-    "--label-case",
-    "--track-label",
+    "--dimos-desktop--primary--bg--page",
+    "--dimos-desktop--primary--fg--normal",
+    "--dimos-desktop--primary--fg--muted",
+    "--dimos-desktop--primary--fg--accent",
+    "--dimos-desktop--solid--fg--normal",
+    "--dimos-desktop--primary--fg--ok",
+    "--dimos-desktop--primary--fg--warn",
+    "--dimos-desktop--primary--fg--danger",
+    "--dimos-desktop--primary--fg--info",
+    "--dimos-desktop--primary--bg--panel",
+    "--dimos-desktop--primary--bg--raised",
+    "--dimos-desktop--primary--bg--input",
+    "--dimos-desktop--state--hover",
+    "--dimos-desktop--tint--bg--selected",
+    "--dimos-desktop--line--normal",
+    "--dimos-desktop--line--strong",
+    "--dimos-desktop--line--hair",
+    "--dimos-desktop--effect--radius-md",
+    "--dimos-desktop--effect--radius-sm",
+    "--dimos-desktop--effect--radius-lg",
+    "--dimos-desktop--effect--radius-xl",
+    "--dimos-desktop--effect--radius-pill",
+    "--dimos-desktop--effect--shadow",
+    "--dimos-desktop--effect--shadow-lg",
+    "--dimos-desktop--effect--blur",
+    "--dimos-desktop--font--body",
+    "--dimos-desktop--font--mono",
+    "--dimos-desktop--font--display",
+    "--dimos-desktop--text--label-case",
+    "--dimos-desktop--text--label-track",
 ]
 
 /** `selector → { token: value }` for each top-level rule block of a stylesheet. */
@@ -75,7 +75,13 @@ test("every required token is defined by :root, and each skin's own block keeps 
     for (const skin of SKINS.slice(1)) {
         const own = parsed.get(`html[data-skin="${skin}"]`) ?? {}
         if (/light/.test(own["color-scheme"] ?? "") || Object.keys(own).length) {
-            for (const token of ["--bg", "--fg", "--primary"]) {
+            for (
+                const token of [
+                    "--dimos-desktop--primary--bg--page",
+                    "--dimos-desktop--primary--fg--normal",
+                    "--dimos-desktop--primary--fg--accent",
+                ]
+            ) {
                 assert(own[token] !== undefined, `${skin} doesn't set ${token}`)
             }
         }
@@ -88,7 +94,7 @@ test("light and dark skins both exist (the components have rules for each)", () 
     assert(schemes.includes("light"))
 })
 
-// a relative color from a token (oklch(from var(--bg) …)) is the token, shifted: not a literal
+// a relative color from a token (oklch(from var(--dimos-desktop--primary--bg--page) …)) is the token, shifted: not a literal
 test("component CSS has no color literals: only Desktop's tokens", () => {
     const css = COMPONENT_CSS.replace(/\/\*[\s\S]*?\*\//g, "")
     const literals = [
@@ -116,7 +122,7 @@ test("every token the components use is defined by Desktop's theme (or by the co
     assertEquals(missing, [])
 })
 
-test("DimThemeProvider takes Desktop's saved skin and follows a live change (storage event)", async () => {
+test("DimThemeProvider takes the browser's saved theme and follows a live change (storage event)", async () => {
     const { Window } = await import("happy-dom")
     const dom = new Window({ url: "http://localhost/apps/demo/" })
     testGlobals.window = dom
@@ -128,7 +134,7 @@ test("DimThemeProvider takes Desktop's saved skin and follows a live change (sto
     testGlobals.dispatchEvent = dom.dispatchEvent.bind(dom)
     testGlobals.CustomEvent = dom.CustomEvent
     testGlobals.IS_REACT_ACT_ENVIRONMENT = true
-    dom.localStorage.setItem("portal.theme", "research")
+    dom.localStorage.setItem("dimos.theme", "research")
     dom.localStorage.setItem("portal.corners", "rounded")
     const React = await import("react")
     const { createRoot } = await import("react-dom/client")
@@ -150,9 +156,9 @@ test("DimThemeProvider takes Desktop's saved skin and follows a live change (sto
     assert(document.querySelector('style[data-dimos-react="components"]'), "component CSS installed")
     assert(document.querySelector('style[data-dimos-react="tokens"]'), "bundled tokens installed")
     // Desktop saves a new skin (Settings → Appearance in another document): a storage event here
-    dom.localStorage.setItem("portal.theme", "vibeslop")
+    dom.localStorage.setItem("dimos.theme", "vibeslop")
     dom.localStorage.setItem("portal.corners", "theme")
-    await React.act(async () => dom.dispatchEvent(new dom.StorageEvent("storage", { key: "portal.theme" })))
+    await React.act(async () => dom.dispatchEvent(new dom.StorageEvent("storage", { key: "dimos.theme" })))
     assertEquals(html.dataset.skin, "vibeslop")
     assertEquals(html.dataset.corners, undefined)
     assertEquals(host.textContent, "vibeslop/theme")

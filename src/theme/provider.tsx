@@ -5,6 +5,7 @@
 //     h(DimThemeProvider, null, h(App))                        // Desktop's choice, live
 //     h(DimThemeProvider, { skin: "research" }, h(App))        // pinned (demos, screenshots)
 //     const { skin, dark, corners, colors } = useTheme()
+//     const theme = useThemeInfo()                              // { id, name, dark, css, values }: the theme as data
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react"
 import type { ReactNode } from "react"
 import {
@@ -15,9 +16,11 @@ import {
     installThemeCss,
     signalReady,
     themeColors,
+    themeInfo,
+    themePreview,
     watchDesktopTheme,
 } from "./theme.ts"
-import type { Corners, ThemeColors } from "./theme.ts"
+import type { Corners, ThemeColors, ThemeInfo } from "./theme.ts"
 
 const useIsoLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect
 
@@ -30,6 +33,8 @@ export interface ThemeContextValue {
     colors: Partial<ThemeColors>
     /** the theme's stylesheet has been applied (absent outside a DimThemeProvider) */
     ready?: boolean
+    /** counts changes that keep the skin and corners (the shell's preview, a reloaded custom theme) */
+    revision?: number
     /** this page only; undefined goes back to Desktop's */
     setSkin: (next: string | undefined) => void
     setCorners: (next: Corners | undefined) => void
@@ -63,9 +68,10 @@ const ThemeContext = createContext<ThemeContextValue>({
  * stylesheet (default /theme.css on Desktop, the bundled copy elsewhere). `global`: style <body> too (default true).
  */
 export function DimThemeProvider({ skin, corners, themeUrl, bundled, global = true, children }: DimThemeProviderProps) {
-    const [desktop, setDesktop] = useState<{ skin: string; corners: Corners }>(() => ({
+    const [desktop, setDesktop] = useState<{ skin: string; corners: Corners; revision: number }>(() => ({
         skin: typeof window === "undefined" ? "portal" : desktopSkin(),
         corners: typeof window === "undefined" ? "theme" : desktopCorners(),
+        revision: 0,
     }))
     const [override, setOverride] = useState<{ skin?: string; corners?: Corners }>({})
     const [state, setState] = useState<{
@@ -79,7 +85,9 @@ export function DimThemeProvider({ skin, corners, themeUrl, bundled, global = tr
 
     useEffect(() => {
         installInsets()
-        return watchDesktopTheme(() => setDesktop({ skin: desktopSkin(), corners: desktopCorners() }))
+        return watchDesktopTheme(() =>
+            setDesktop((old) => ({ skin: desktopSkin(), corners: desktopCorners(), revision: old.revision + 1 }))
+        )
     }, [])
 
     useIsoLayoutEffect(() => {
@@ -104,7 +112,7 @@ export function DimThemeProvider({ skin, corners, themeUrl, bundled, global = tr
         return () => {
             live = false
         }
-    }, [wantedSkin, wantedCorners, themeUrl, bundled, global])
+    }, [wantedSkin, wantedCorners, desktop.revision, themeUrl, bundled, global])
 
     const value = useMemo<ThemeContextValue>(
         () => ({
@@ -114,10 +122,11 @@ export function DimThemeProvider({ skin, corners, themeUrl, bundled, global = tr
             square: state.square,
             colors: state.colors,
             ready: state.ready,
+            revision: desktop.revision,
             setSkin: (next) => setOverride((old) => ({ ...old, skin: next })),
             setCorners: (next) => setOverride((old) => ({ ...old, corners: next })),
         }),
-        [wantedSkin, wantedCorners, state],
+        [wantedSkin, wantedCorners, state, desktop.revision],
     )
     return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
@@ -130,4 +139,18 @@ export function useTheme(): ThemeContextValue {
 /** The theme's colors (themeColors()), re-read on every skin change: for canvases, charts and 3D scenes. */
 export function useThemeColors(): Partial<ThemeColors> {
     return useContext(ThemeContext).colors
+}
+
+/** The provider's theme as data, `{ id, name, dark, css, values }` (themeInfo()): null until worked out, then on every change. */
+export function useThemeInfo(): ThemeInfo | null {
+    const { skin, corners, revision } = useContext(ThemeContext)
+    const [info, setInfo] = useState<ThemeInfo | null>(null)
+    useEffect(() => {
+        let live = true
+        themeInfo(skin, { corners, preview: themePreview() }).then((next) => live && setInfo(next))
+        return () => {
+            live = false
+        }
+    }, [skin, corners, revision])
+    return info
 }

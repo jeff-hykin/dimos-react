@@ -141,7 +141,9 @@ function MediaDemo() {
     useEffect(() => {
         const canvas = Object.assign(document.createElement("canvas"), { width: 320, height: 180 })
         const context = canvas.getContext("2d")!
-        const color = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()
+        const color = getComputedStyle(document.documentElement).getPropertyValue(
+            "--dimos-desktop--primary--fg--accent",
+        ).trim()
         let frame = 0
         const timer = setInterval(() => {
             context.clearRect(0, 0, 320, 180)
@@ -320,7 +322,11 @@ export function DataSection() {
                         <span className="dr-muted dr-small" style={{ display: "inline-block", width: 80 }}>
                             battery
                         </span>
-                        <Sparkline values={[96, 95, 93, 92, 90, 89, 88, 87]} width={180} color="var(--ok)" />
+                        <Sparkline
+                            values={[96, 95, 93, 92, 90, 89, 88, 87]}
+                            width={180}
+                            color="var(--dimos-desktop--primary--fg--ok)"
+                        />
                     </div>
                     <div>
                         <span className="dr-muted dr-small" style={{ display: "inline-block", width: 80 }}>
@@ -329,7 +335,7 @@ export function DataSection() {
                         <Sparkline
                             values={[0, 0, 1, 0, 3, 5, 2, 0, 0, 1]}
                             width={180}
-                            color="var(--warn)"
+                            color="var(--dimos-desktop--primary--fg--warn)"
                             fill={false}
                         />
                     </div>

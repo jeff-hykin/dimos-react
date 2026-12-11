@@ -1,6 +1,6 @@
 {
     "name": "@robotics/dimos-react",
-    "version": "0.3.23",
+    "version": "0.4.0",
     "license": "Apache-2.0",
     "nodeModulesDir": "auto",
     "exports": {
@@ -21,7 +21,7 @@
         "check": "deno check src/index.ts src/three.ts src/graph.ts src/comments.ts test/ demo/ tools/ vite.demo.config.ts vitest.config.ts",
         "lint": "deno lint && deno fmt --check",
         "fmt": "deno fmt && deno lint --fix",
-        "sync-tokens": "deno run --allow-net --allow-read --allow-write=src/theme/tokens.ts tools/sync_tokens.ts",
+        "sync-tokens": "deno run -A tools/sync_tokens.ts",
         "vendor": "deno run -A tools/vendor.ts"
     },
     "imports": {
@@ -53,6 +53,7 @@
             "dist-demo/",
             "src/vendor/",
             "src/theme/tokens.ts",
+            "src/theme/resolve.ts",
             "src/icons_data.ts",
             "**/*.md",
             "test/fixtures/*.json"

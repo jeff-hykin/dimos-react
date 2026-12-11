@@ -46,7 +46,7 @@ export const POSE_DEFAULTS: PoseSettings = {
     trail: true,
     trailLength: 20000,
     jumpMeters: 2.5,
-    color: "var(--primary)",
+    color: "var(--dimos-desktop--primary--fg--accent)",
     width: 4,
     axesSize: 0.6,
     route: true,
@@ -336,12 +336,12 @@ export class PoseLayer {
 }
 
 export interface ColorSettingProps {
-    /** CSS or a token like var(--primary) */
+    /** CSS or a token like var(--dimos-desktop--primary--fg--accent) */
     value: string
     onChange?: (color: string) => void
 }
 
-/** A color setting: a swatch for hex colors (a token like var(--primary) shows as its current color). */
+/** A color setting: a swatch for hex colors (a token like var(--dimos-desktop--primary--fg--accent) shows as its current color). */
 export function ColorSetting({ value, onChange }: ColorSettingProps) {
     const hex = `#${cssColor(value, "white").getHexString()}`
     return <ColorSwatch value={hex} onChange={onChange} />

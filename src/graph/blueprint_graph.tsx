@@ -121,8 +121,8 @@ export function buildBlueprintGraph(
     extras: ExtraTopic[] = [],
     measure: MeasureText = measureText,
 ): { nodes: BlueprintNode[]; edges: BlueprintEdge[] } {
-    const sans = fontOf("--sans", "sans-serif")
-    const mono = fontOf("--mono", "monospace")
+    const sans = fontOf("--dimos-desktop--font--body", "sans-serif")
+    const mono = fontOf("--dimos-desktop--font--mono", "monospace")
     const nodes: BlueprintNode[] = []
     const edges: BlueprintEdge[] = []
     const topics = new Map<string, { type: string; extra: boolean }>()

@@ -133,8 +133,8 @@ test("SettingInput takes its kind's control; SettingRow marks a saved value and 
 })
 
 test("message types: colored by type, then package, else a stable pick; rates and bandwidth formatted", () => {
-    assertEquals(lib.messageTypeColor("sensor_msgs.Image"), "var(--warn)")
-    assertEquals(lib.messageTypeColor("geometry_msgs/Wrench"), "var(--info)")
+    assertEquals(lib.messageTypeColor("sensor_msgs.Image"), "var(--dimos-desktop--primary--fg--warn)")
+    assertEquals(lib.messageTypeColor("geometry_msgs/Wrench"), "var(--dimos-desktop--primary--fg--info)")
     assertEquals(lib.messageTypeColor("x.Odd"), lib.messageTypeColor("x.Odd"))
     assertEquals(lib.messageTypeName("sensor_msgs.Image"), "Image")
     assertEquals([lib.formatRate(9.94), lib.formatRate(120.4)], ["9.9 Hz", "120 Hz"])
